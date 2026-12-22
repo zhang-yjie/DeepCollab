@@ -41,4 +41,5 @@ contextBridge.exposeInMainWorld('electronAPI', {
                                                  
                                                            
   logToFile: (msg) => ipcRenderer.invoke('log-to-file', String(msg).slice(0, 500)),
+  notifyTurnEnd: (payload) => ipcRenderer.invoke('notify-turn-end', payload),
 })

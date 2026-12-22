@@ -132,6 +132,7 @@ export interface SessionState {
                                                                   
                                                         
   runningConvIds: string[]
+  notifyTurnEnd: boolean
 }
 
                                                     
@@ -340,6 +341,7 @@ export const sessionStore = createStore<SessionState>({
   scenes: {},
   optimizeReportsVersion: 0,
   runningConvIds: [],
+  notifyTurnEnd: true,
 })
 
 // v3.xx：会话切换时，把上一个会话的协作面板状态存入 flowByConv，并恢复新会话的对应状态
@@ -1352,6 +1354,7 @@ export interface ConfigPayload {
   temperature: number | null
   budget: Record<string, unknown>
   trace_enabled: boolean
+  notify_turn_end?: boolean
   guards?: Record<string, unknown>
   command_allow_prefixes: string[]
   checkpoint: Record<string, unknown>
@@ -1460,6 +1463,7 @@ export function applyConfigToStore(c: ConfigPayload | null | undefined) {
   syncRoleMeta(c)
   setPermissionMode(String(c.permission_mode ?? 'yolo'))
   setScenes(((c.scenes as Record<string, { name: string; builtin: boolean; system_prompt?: string }>) ?? {}))
+  sessionStore.set({ notifyTurnEnd: c.notify_turn_end !== false })
 }
 
 export interface RetryOpts {
@@ -1542,7 +1546,7 @@ export async function fetchConfigDefaults(): Promise<ConfigDefaults | null> {
 }
 
 export async function saveConfig(
-  patch: Partial<{ providers: unknown[]; deleted_providers: string[]; temperature: number; command_allow_prefixes: string[]; force_skill: string; budget: Record<string, unknown>; checkpoint: Record<string, unknown>; trace_enabled: boolean; context: Record<string, unknown>; preferences: Record<string, string>; roles: Record<string, Record<string, unknown>>; permission_mode: string; auto_authorize: boolean; cognitive_hints: string; guards: Record<string, unknown>; llm: { max_input_tokens?: number; max_tokens?: number }; knowledge_base_dir: string }>,
+  patch: Partial<{ providers: unknown[]; deleted_providers: string[]; temperature: number; command_allow_prefixes: string[]; force_skill: string; budget: Record<string, unknown>; checkpoint: Record<string, unknown>; trace_enabled: boolean; notify_turn_end?: boolean; context: Record<string, unknown>; preferences: Record<string, string>; roles: Record<string, Record<string, unknown>>; permission_mode: string; auto_authorize: boolean; cognitive_hints: string; guards: Record<string, unknown>; llm: { max_input_tokens?: number; max_tokens?: number }; knowledge_base_dir: string }>,
 ): Promise<{ ok: boolean; config?: ConfigPayload | null; error?: string }> {
   try {
     const r = await apiFetch('/api/config', {

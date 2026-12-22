@@ -90,6 +90,7 @@ DEFAULT_CONFIG = {
     "trace_full_payload": False,     
     "trace_buffer_size": 2000,       
     "auto_authorize": False,  
+    "notify_turn_end": True,
     
     
     "permission_mode": "yolo",

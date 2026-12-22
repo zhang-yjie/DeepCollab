@@ -1415,6 +1415,7 @@ const addModel = (idx: number) => {
       image_gen: imageGen,
       video_gen: videoGen,
       trace_enabled: cfg.trace_enabled ?? false,
+      notify_turn_end: cfg.notify_turn_end !== false,
       guards: cfg.guards ?? {},
       databases: {
         connections: dbConns,
@@ -1463,6 +1464,7 @@ const addModel = (idx: number) => {
                                                     
                                     
         setScenes(((res.config as { scenes?: Record<string, { name: string; builtin: boolean; system_prompt?: string }> } | null)?.scenes) ?? {})
+        sessionStore.set({ notifyTurnEnd: res.config.notify_turn_end !== false })
       }
       setTimeout(() => setStatus({ text: '', cls: '' }), saveIssues.length > 0 ? 8000 : 2000)
     } else {
@@ -1942,6 +1944,19 @@ const addModel = (idx: number) => {
           {/* 迭代 19：高级设置折叠——不常用项收纳（预算与成本 + 认知启发 + 角色人设 + 预算细调阈值/熔断/advice） */}
           <details className="st-section">
             <summary>高级设置</summary>
+          <div className="st-section">
+            <h5>任务结束桌面通知</h5>
+            <div className="st-row">
+              <label htmlFor="notify-turn-end">窗口不在前台时弹出系统通知</label>
+              <input
+                id="notify-turn-end"
+                type="checkbox"
+                checked={cfg.notify_turn_end !== false}
+                onChange={(e) => setCfg({ ...cfg, notify_turn_end: e.target.checked })}
+              />
+              <span className="st-muted">任务完成 / 异常中断 / 手动中止时弹出；默认开启，只在窗口失焦时提醒</span>
+            </div>
+          </div>
           <div className="st-section">
             <h5>会话 trace 记录</h5>
             <div className="st-row">

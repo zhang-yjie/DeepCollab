@@ -854,6 +854,7 @@ async def api_config_get():
         "temperature": cfg.get("temperature"),
         "budget": cfg.get("budget") or {},
         "trace_enabled": cfg.get("trace_enabled", False),
+        "notify_turn_end": cfg.get("notify_turn_end", True),
         "guards": cfg.get("guards") or {},
         "command_allow_prefixes": cfg.get("command_allow_prefixes") or [],
         "checkpoint": cfg.get("checkpoint") or {},
@@ -1046,6 +1047,8 @@ async def api_config_put(body: dict):
     if "auto_authorize" in body:
         cfg["auto_authorize"] = body["auto_authorize"] is True
     cfg.pop("main_vision_enabled", None)
+    if "notify_turn_end" in body:
+        cfg["notify_turn_end"] = body["notify_turn_end"] is not False
     
     if "permission_mode" in body and body["permission_mode"] in PERMISSION_MODES:
         cfg["permission_mode"] = body["permission_mode"]

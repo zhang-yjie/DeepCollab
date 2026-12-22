@@ -16,7 +16,7 @@
                                
                                                               
                                                       
-const { app, BrowserWindow, shell, ipcMain, dialog, session, desktopCapturer, screen, nativeImage, globalShortcut, nativeTheme } = require('electron')
+const { app, BrowserWindow, shell, ipcMain, dialog, session, desktopCapturer, screen, nativeImage, globalShortcut, nativeTheme, Notification } = require('electron')
 const fs = require('fs')
 const path = require('path')
 const { spawn } = require('child_process')
@@ -34,6 +34,7 @@ app.on('second-instance', () => {
 })
 
 nativeTheme.themeSource = 'dark'
+if (process.platform === 'win32') app.setAppUserModelId(process.execPath)
 
 const DEV_URL = process.env.DEV_URL || 'http://localhost:5173'
                                                         
@@ -272,6 +273,34 @@ ipcMain.handle('win-close', (e) => {
 })
 ipcMain.handle('set-native-theme', (_e, pref) => {
   nativeTheme.themeSource = pref === 'light' ? 'light' : 'dark'
+})
+
+let lastTurnNotification = null
+
+ipcMain.handle('notify-turn-end', (_e, payload) => {
+  try {
+    if (!Notification.isSupported()) return false
+    if (shotWin && !shotWin.isDestroyed()) return false
+    const w = mainWindow
+    if (w && !w.isDestroyed() && w.isFocused()) return false
+    const p = payload || {}
+    const title = String(p.title || 'Deep Collab').slice(0, 80)
+    const body = String(p.body || '').slice(0, 200)
+    const notification = new Notification({ title, body })
+    notification.on('click', () => {
+      const target = mainWindow
+      if (!target || target.isDestroyed()) return
+      if (target.isMinimized()) target.restore()
+      target.show()
+      target.focus()
+    })
+    lastTurnNotification = notification
+    notification.show()
+    return true
+  } catch (err) {
+    elog(`[notify] 任务结束通知失败: ${err && err.message ? err.message : err}`)
+    return false
+  }
 })
 
 // v3.71：渲染进程日志落盘（断线排查）——ws-manager onclose 的 close code 等

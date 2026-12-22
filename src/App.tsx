@@ -96,6 +96,57 @@ type SkillMenuEntry = { id: string; name: string; trigger: string }
 
 const EXPERIENCE_UI_ENABLED = false
 
+const NOTIFY_DEDUPE_MS = 2000
+let lastNotifyConv = ''
+let lastNotifyAt = 0
+
+const ABORT_REASON_TEXT: Record<string, string> = {
+  user: '已手动中止',
+  internal_error: '内部错误',
+  tool_protocol: '工具调用协议异常',
+  llm_error: '模型调用失败',
+  disconnect: '连接断开',
+}
+
+function tidyNotifyText(s: unknown, max = 120): string {
+  const t = String(s ?? '')
+    .replace(/```[\s\S]*?```/g, ' ')
+    .replace(/[#>*`|]/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim()
+  return t.length > max ? `${t.slice(0, max)}…` : t
+}
+
+function notifyTurnEnd(kind: 'done' | 'abort' | 'error', convId?: string, detail?: string, abortReason?: string) {
+  const api = window.electronAPI
+  if (!api?.notifyTurnEnd) return
+  if (!sessionStore.get().notifyTurnEnd) return
+  const key = convId ?? ''
+  const now = Date.now()
+  if (key === lastNotifyConv && now - lastNotifyAt < NOTIFY_DEDUPE_MS) return
+  lastNotifyConv = key
+  lastNotifyAt = now
+  const conv = sessionStore.get().conversations.find((c) => c.id === convId)
+  const convName = String(conv?.title ?? '').trim()
+  const prefix = convName ? `${convName}：` : ''
+  if (kind === 'done') {
+    const summary = tidyNotifyText(detail)
+    void api.notifyTurnEnd({ title: '任务完成', body: summary ? `${prefix}${summary}` : convName || '本轮任务已完成' })
+    return
+  }
+  if (kind === 'abort') {
+    const isUser = abortReason === 'user'
+    const reason = ABORT_REASON_TEXT[abortReason ?? ''] || abortReason || '未知原因'
+    void api.notifyTurnEnd({
+      title: isUser ? '任务已中止' : '任务异常中断',
+      body: `${prefix}${isUser ? reason : `中断原因：${reason}`}`,
+    })
+    return
+  }
+  const msg = tidyNotifyText(detail)
+  void api.notifyTurnEnd({ title: '任务出错', body: msg ? `${prefix}${msg}` : convName || '任务执行出错' })
+}
+
                                                      
 // MSG_PAGE_SIZE（=10，消息区页大小）由 store/messages 统一导出：窗口保留上限 = 一页大小
 export default function App() {
@@ -248,6 +299,7 @@ export default function App() {
         break
       case 'done':
         newerStallRef.current.delete(ev.conversation_id ?? '')
+        notifyTurnEnd('done', ev.conversation_id, ev.content)
         if (foreign) {
           // 非活动会话收尾：消息落库 + 运行标记，不动全局 running/cost
           doneEventToStore(ev)
@@ -267,6 +319,7 @@ export default function App() {
         break
       case 'error':
         noticeEventToStore(ev)
+        if (!(ev.content ?? '').includes('会话有进行中任务')) notifyTurnEnd('error', ev.conversation_id, ev.content)
         {
           const busyLock = (ev.content ?? '').includes('会话有进行中任务')
           if (busyLock) {
@@ -320,6 +373,7 @@ export default function App() {
                             
       case 'pipeline_abort':
         newerStallRef.current.delete(ev.conversation_id ?? '')
+        notifyTurnEnd('abort', ev.conversation_id, undefined, ev.abort_reason)
         finalizeStreamingForConfirm(ev.conversation_id ?? '')
         if (!foreign) {
           pipelineStore.set({ running: false })
