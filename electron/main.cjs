@@ -135,6 +135,15 @@ function createWindow() {
   }
   win.on('maximize', broadcastMaximized)
   win.on('unmaximize', broadcastMaximized)
+  win.on('focus', () => {
+    if (!taskBadgeActive) return
+    taskBadgeActive = false
+    try {
+      win.setOverlayIcon(null, '')
+      win.webContents.send('task-badge-reset')
+    } catch {
+    }
+  })
 
                                              
   win.webContents.setWindowOpenHandler(({ url }) => {
@@ -303,6 +312,24 @@ ipcMain.handle('notify-turn-end', (_e, payload) => {
   }
 })
 
+ipcMain.handle('set-task-badge', (e, payload) => {
+  if (process.platform !== 'win32') return false
+  const w = BrowserWindow.fromWebContents(e.sender) ?? mainWindow
+  if (!w || w.isDestroyed()) return false
+  const p = payload || {}
+  const count = Math.max(0, Number(p.count) || 0)
+  if (count <= 0) {
+    taskBadgeActive = false
+    w.setOverlayIcon(null, '')
+    return true
+  }
+  const img = nativeImage.createFromDataURL(String(p.icon || ''))
+  if (img.isEmpty()) return false
+  taskBadgeActive = true
+  w.setOverlayIcon(img, `${count} 条未读`)
+  return true
+})
+
 // v3.71：渲染进程日志落盘（断线排查）——ws-manager onclose 的 close code 等
 // 经 preload 桥转到这里，与主进程事件（render-process-gone 等）写入同一
 // logs/electron.log，对照后端 deep_collab.log 判定断线谁先发。
@@ -335,6 +362,7 @@ ipcMain.handle('pick-directory', async (e) => {
 // 流程：desktopCapturer 捕获光标所在显示器 → 全屏置顶透明窗口显示快照供拖拽框选
 // → 选区页回传矩形（窗口逻辑坐标）→ 按比例换算缩略图物理像素 → nativeImage 裁剪 → dataURL。
 let mainWindow = null
+let taskBadgeActive = false
 let shotWin = null
 let shotResolve = null
 let shotMeta = null // { imageDataUrl, imgW, imgH, bounds }

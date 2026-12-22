@@ -117,6 +117,43 @@ function tidyNotifyText(s: unknown, max = 120): string {
   return t.length > max ? `${t.slice(0, max)}…` : t
 }
 
+let taskBadgeCount = 0
+
+function drawTaskBadge(count: number): string {
+  const size = 32
+  const canvas = document.createElement('canvas')
+  canvas.width = size
+  canvas.height = size
+  const ctx = canvas.getContext('2d')
+  if (!ctx) return ''
+  ctx.beginPath()
+  ctx.arc(size / 2, size / 2, size / 2 - 1, 0, Math.PI * 2)
+  ctx.fillStyle = '#e5484d'
+  ctx.fill()
+  const label = count > 99 ? '99+' : String(count)
+  ctx.font = `bold ${label.length >= 3 ? 11 : label.length === 2 ? 15 : 18}px "Segoe UI", Arial, sans-serif`
+  ctx.fillStyle = '#ffffff'
+  ctx.textAlign = 'center'
+  ctx.textBaseline = 'middle'
+  ctx.fillText(label, size / 2, size / 2 + 1)
+  return canvas.toDataURL('image/png')
+}
+
+function bumpTaskBadge() {
+  const api = window.electronAPI
+  if (!api?.setTaskBadge) return
+  taskBadgeCount += 1
+  void api.setTaskBadge({ count: taskBadgeCount, icon: drawTaskBadge(taskBadgeCount) })
+}
+
+function sendTurnNotify(payload: { title: string; body: string }) {
+  const api = window.electronAPI
+  if (!api?.notifyTurnEnd) return
+  void api.notifyTurnEnd(payload).then((shown) => {
+    if (shown) bumpTaskBadge()
+  })
+}
+
 function notifyTurnEnd(kind: 'done' | 'abort' | 'error', convId?: string, detail?: string, abortReason?: string) {
   const api = window.electronAPI
   if (!api?.notifyTurnEnd) return
@@ -131,20 +168,20 @@ function notifyTurnEnd(kind: 'done' | 'abort' | 'error', convId?: string, detail
   const prefix = convName ? `${convName}：` : ''
   if (kind === 'done') {
     const summary = tidyNotifyText(detail)
-    void api.notifyTurnEnd({ title: '任务完成', body: summary ? `${prefix}${summary}` : convName || '本轮任务已完成' })
+    sendTurnNotify({ title: '任务完成', body: summary ? `${prefix}${summary}` : convName || '本轮任务已完成' })
     return
   }
   if (kind === 'abort') {
     const isUser = abortReason === 'user'
     const reason = ABORT_REASON_TEXT[abortReason ?? ''] || abortReason || '未知原因'
-    void api.notifyTurnEnd({
+    sendTurnNotify({
       title: isUser ? '任务已中止' : '任务异常中断',
       body: `${prefix}${isUser ? reason : `中断原因：${reason}`}`,
     })
     return
   }
   const msg = tidyNotifyText(detail)
-  void api.notifyTurnEnd({ title: '任务出错', body: msg ? `${prefix}${msg}` : convName || '任务执行出错' })
+  sendTurnNotify({ title: '任务出错', body: msg ? `${prefix}${msg}` : convName || '任务执行出错' })
 }
 
                                                      
@@ -207,6 +244,13 @@ export default function App() {
                                                       
   useEffect(() => {
     connect(WS_URL)
+  }, [])
+  useEffect(() => {
+    const api = window.electronAPI
+    if (!api?.onTaskBadgeReset) return
+    return api.onTaskBadgeReset(() => {
+      taskBadgeCount = 0
+    })
   }, [])
   // 视口上方消息块高度变化监测（图片/Markdown/折叠等异步高度变化的滚动补偿）
   useEffect(() => {

@@ -20,6 +20,8 @@ export interface ElectronAPI {
   logToFile: (msg: string) => Promise<void>
   setNativeTheme: (pref: string) => Promise<void>
   notifyTurnEnd: (payload: { title: string; body: string }) => Promise<boolean>
+  setTaskBadge: (payload: { count: number; icon: string }) => Promise<boolean>
+  onTaskBadgeReset: (cb: () => void) => () => void
 }
 
 // 全局截图快捷键状态：source=custom 用户自定义生效 | default Ctrl+Alt+A 生效 |

@@ -42,4 +42,10 @@ contextBridge.exposeInMainWorld('electronAPI', {
                                                            
   logToFile: (msg) => ipcRenderer.invoke('log-to-file', String(msg).slice(0, 500)),
   notifyTurnEnd: (payload) => ipcRenderer.invoke('notify-turn-end', payload),
+  setTaskBadge: (payload) => ipcRenderer.invoke('set-task-badge', payload),
+  onTaskBadgeReset: (cb) => {
+    const listener = () => cb()
+    ipcRenderer.on('task-badge-reset', listener)
+    return () => ipcRenderer.removeListener('task-badge-reset', listener)
+  },
 })
