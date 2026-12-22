@@ -1,0 +1,16 @@
+{
+  "file": "f10_components_MessageGroup.tsx",
+  "language": "typescript",
+  "symbols": [
+    {
+      "name": "Props",
+      "kind": "interface",
+      "start_line": 8
+    },
+    {
+      "name": "MessageGroup",
+      "kind": "function",
+      "start_line": 17
+    }
+  ]
+}

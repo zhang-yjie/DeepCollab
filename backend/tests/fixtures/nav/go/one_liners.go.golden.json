@@ -1,0 +1,31 @@
+{
+  "file": "one_liners.go",
+  "language": "go",
+  "symbols": [
+    {
+      "name": "Noop",
+      "kind": "function",
+      "start_line": 3
+    },
+    {
+      "name": "Max",
+      "kind": "function",
+      "start_line": 5
+    },
+    {
+      "name": "Empty",
+      "kind": "struct",
+      "start_line": 7
+    },
+    {
+      "name": "Point",
+      "kind": "struct",
+      "start_line": 9
+    },
+    {
+      "name": "Sum",
+      "kind": "method",
+      "start_line": 13
+    }
+  ]
+}

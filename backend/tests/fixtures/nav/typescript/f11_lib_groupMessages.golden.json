@@ -1,0 +1,16 @@
+{
+  "file": "f11_lib_groupMessages.ts",
+  "language": "typescript",
+  "symbols": [
+    {
+      "name": "MessageGroup",
+      "kind": "interface",
+      "start_line": 6
+    },
+    {
+      "name": "groupMessages",
+      "kind": "function",
+      "start_line": 21
+    }
+  ]
+}

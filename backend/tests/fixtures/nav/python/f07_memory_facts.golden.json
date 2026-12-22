@@ -1,0 +1,16 @@
+{
+  "file": "f07_memory_facts.py",
+  "language": "python",
+  "symbols": [
+    {
+      "name": "format_project_facts",
+      "kind": "function",
+      "start_line": 15
+    },
+    {
+      "name": "_format_date",
+      "kind": "function",
+      "start_line": 45
+    }
+  ]
+}

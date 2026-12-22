@@ -1,0 +1,26 @@
+{
+  "file": "basic.java",
+  "language": "java",
+  "symbols": [
+    {
+      "name": "Calculator",
+      "kind": "class",
+      "start_line": 3
+    },
+    {
+      "name": "Calculator",
+      "kind": "method",
+      "start_line": 6
+    },
+    {
+      "name": "add",
+      "kind": "method",
+      "start_line": 10
+    },
+    {
+      "name": "getTotal",
+      "kind": "method",
+      "start_line": 15
+    }
+  ]
+}

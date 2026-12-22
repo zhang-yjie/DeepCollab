@@ -1,0 +1,31 @@
+{
+  "file": "abstract_class.java",
+  "language": "java",
+  "symbols": [
+    {
+      "name": "Shape",
+      "kind": "class",
+      "start_line": 3
+    },
+    {
+      "name": "describe",
+      "kind": "method",
+      "start_line": 6
+    },
+    {
+      "name": "Circle",
+      "kind": "class",
+      "start_line": 11
+    },
+    {
+      "name": "Circle",
+      "kind": "method",
+      "start_line": 14
+    },
+    {
+      "name": "area",
+      "kind": "method",
+      "start_line": 19
+    }
+  ]
+}

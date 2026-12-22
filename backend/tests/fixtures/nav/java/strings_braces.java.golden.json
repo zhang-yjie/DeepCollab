@@ -1,0 +1,26 @@
+{
+  "file": "strings_braces.java",
+  "language": "java",
+  "symbols": [
+    {
+      "name": "Formatter",
+      "kind": "class",
+      "start_line": 3
+    },
+    {
+      "name": "wrap",
+      "kind": "method",
+      "start_line": 4
+    },
+    {
+      "name": "json",
+      "kind": "method",
+      "start_line": 8
+    },
+    {
+      "name": "multi",
+      "kind": "method",
+      "start_line": 12
+    }
+  ]
+}

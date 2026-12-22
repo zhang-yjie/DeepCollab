@@ -1,0 +1,36 @@
+{
+  "file": "f16_store_createStore.ts",
+  "language": "typescript",
+  "symbols": [
+    {
+      "name": "Store",
+      "kind": "interface",
+      "start_line": 12
+    },
+    {
+      "name": "createStore",
+      "kind": "function",
+      "start_line": 18
+    },
+    {
+      "name": "get",
+      "kind": "function",
+      "start_line": 22
+    },
+    {
+      "name": "set",
+      "kind": "function",
+      "start_line": 24
+    },
+    {
+      "name": "subscribe",
+      "kind": "function",
+      "start_line": 30
+    },
+    {
+      "name": "useStore",
+      "kind": "function",
+      "start_line": 40
+    }
+  ]
+}

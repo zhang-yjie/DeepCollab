@@ -1,0 +1,26 @@
+{
+  "file": "mixed.js",
+  "language": "javascript",
+  "symbols": [
+    {
+      "name": "main",
+      "kind": "function",
+      "start_line": 4
+    },
+    {
+      "name": "Store",
+      "kind": "class",
+      "start_line": 10
+    },
+    {
+      "name": "add",
+      "kind": "method",
+      "start_line": 13
+    },
+    {
+      "name": "value",
+      "kind": "method",
+      "start_line": 17
+    }
+  ]
+}

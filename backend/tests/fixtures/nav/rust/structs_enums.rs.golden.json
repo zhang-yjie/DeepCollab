@@ -1,0 +1,21 @@
+{
+  "file": "structs_enums.rs",
+  "language": "rust",
+  "symbols": [
+    {
+      "name": "Status",
+      "kind": "enum",
+      "start_line": 1
+    },
+    {
+      "name": "Point",
+      "kind": "struct",
+      "start_line": 7
+    },
+    {
+      "name": "Labeled",
+      "kind": "struct",
+      "start_line": 12
+    }
+  ]
+}

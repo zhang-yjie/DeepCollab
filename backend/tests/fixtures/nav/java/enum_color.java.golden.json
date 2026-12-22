@@ -1,0 +1,16 @@
+{
+  "file": "enum_color.java",
+  "language": "java",
+  "symbols": [
+    {
+      "name": "Color",
+      "kind": "enum",
+      "start_line": 3
+    },
+    {
+      "name": "hex",
+      "kind": "method",
+      "start_line": 8
+    }
+  ]
+}

@@ -1,0 +1,6 @@
+# 开发/测试依赖（P3-4 分离：运行时依赖见 requirements.txt，CI 与本地开发安装本文件）
+-r requirements.txt
+
+pytest>=8.0
+# P2-6（评审记录 02）：pytest-asyncio——新 async 测试可直接写协程（既有手动 asyncio.run 不迁移）
+pytest-asyncio>=1.0

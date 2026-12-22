@@ -1,0 +1,16 @@
+{
+  "file": "f19_components_MessageHeader.tsx",
+  "language": "typescript",
+  "symbols": [
+    {
+      "name": "formatTime",
+      "kind": "function",
+      "start_line": 12
+    },
+    {
+      "name": "MessageHeader",
+      "kind": "function",
+      "start_line": 24
+    }
+  ]
+}

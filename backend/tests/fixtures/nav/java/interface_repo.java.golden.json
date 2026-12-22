@@ -1,0 +1,16 @@
+{
+  "file": "interface_repo.java",
+  "language": "java",
+  "symbols": [
+    {
+      "name": "Repository",
+      "kind": "interface",
+      "start_line": 3
+    },
+    {
+      "name": "save",
+      "kind": "method",
+      "start_line": 6
+    }
+  ]
+}

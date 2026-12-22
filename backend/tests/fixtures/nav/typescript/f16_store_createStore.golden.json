@@ -1,0 +1,21 @@
+{
+  "file": "f16_store_createStore.ts",
+  "language": "typescript",
+  "symbols": [
+    {
+      "name": "Store",
+      "kind": "interface",
+      "start_line": 10
+    },
+    {
+      "name": "createStore",
+      "kind": "function",
+      "start_line": 14
+    },
+    {
+      "name": "useStore",
+      "kind": "function",
+      "start_line": 39
+    }
+  ]
+}

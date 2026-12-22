@@ -1,0 +1,21 @@
+{
+  "file": "comments.js",
+  "language": "javascript",
+  "symbols": [
+    {
+      "name": "strip",
+      "kind": "function",
+      "start_line": 3
+    },
+    {
+      "name": "Parser",
+      "kind": "class",
+      "start_line": 8
+    },
+    {
+      "name": "parse",
+      "kind": "method",
+      "start_line": 10
+    }
+  ]
+}

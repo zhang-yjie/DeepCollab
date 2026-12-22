@@ -1,0 +1,36 @@
+{
+  "file": "f15_components_ErrorBoundary.tsx",
+  "language": "typescript",
+  "symbols": [
+    {
+      "name": "Props",
+      "kind": "interface",
+      "start_line": 5
+    },
+    {
+      "name": "State",
+      "kind": "interface",
+      "start_line": 8
+    },
+    {
+      "name": "ErrorBoundary",
+      "kind": "class",
+      "start_line": 11
+    },
+    {
+      "name": "getDerivedStateFromError",
+      "kind": "method",
+      "start_line": 14
+    },
+    {
+      "name": "componentDidCatch",
+      "kind": "method",
+      "start_line": 18
+    },
+    {
+      "name": "render",
+      "kind": "method",
+      "start_line": 22
+    }
+  ]
+}

@@ -1,0 +1,21 @@
+{
+  "file": "generics.rs",
+  "language": "rust",
+  "symbols": [
+    {
+      "name": "first",
+      "kind": "function",
+      "start_line": 1
+    },
+    {
+      "name": "Wrapper",
+      "kind": "struct",
+      "start_line": 5
+    },
+    {
+      "name": "get",
+      "kind": "method",
+      "start_line": 10
+    }
+  ]
+}

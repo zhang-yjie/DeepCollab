@@ -1,0 +1,53 @@
+# Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+*.egg-info/
+
+# ����ʱ���ݣ��� API key �� config.json �Ͻ���⣩
+backend/data/
+data/
+
+# Node
+node_modules/
+dist/
+*.tsbuildinfo
+
+# IDE / OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# ��־
+logs/
+*.log
+
+# Reasonix �ỰԪ���ݣ�����Ŀ���ã�
+.reasonix/
+
+# �����������ݣ�checkpoint meta/journal��7.5-5��
+checkpoints/
+
+# CI ��ʱ���run_ci.ps1 �� pytest �����
+pytest.out
+
+# safe_delete backup dir (do not commit)
+.trash/
+
+# apply_patch 文件快照（回滚用，do not commit）
+.deepcollab/snapshots/
+.deepcollab/temp/
+
+# package_portable.py build output
+scripts/.portable/
+
+# Phase 9 live e2e sandbox (worker deliverables, never commit)
+.sandbox/
+
+# Local probe / temp files (never commit)
+/_probe_*
+/_tmp_*
+/_cfg_api.json
+/_run_ckpt_tests.bat
+/_*

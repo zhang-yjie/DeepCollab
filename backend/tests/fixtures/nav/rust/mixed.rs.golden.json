@@ -1,0 +1,31 @@
+{
+  "file": "mixed.rs",
+  "language": "rust",
+  "symbols": [
+    {
+      "name": "Registry",
+      "kind": "struct",
+      "start_line": 3
+    },
+    {
+      "name": "new",
+      "kind": "method",
+      "start_line": 8
+    },
+    {
+      "name": "insert",
+      "kind": "method",
+      "start_line": 12
+    },
+    {
+      "name": "lookup",
+      "kind": "method",
+      "start_line": 16
+    },
+    {
+      "name": "total",
+      "kind": "function",
+      "start_line": 21
+    }
+  ]
+}

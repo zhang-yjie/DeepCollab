@@ -1,0 +1,26 @@
+{
+  "file": "f18_ws_replay.py",
+  "language": "python",
+  "symbols": [
+    {
+      "name": "record",
+      "kind": "function",
+      "start_line": 37
+    },
+    {
+      "name": "replay",
+      "kind": "function",
+      "start_line": 47
+    },
+    {
+      "name": "reset_for_test",
+      "kind": "function",
+      "start_line": 77
+    },
+    {
+      "name": "drop_conv_events",
+      "kind": "function",
+      "start_line": 84
+    }
+  ]
+}

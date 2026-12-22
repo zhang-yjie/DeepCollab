@@ -1,0 +1,21 @@
+{
+  "file": "generator.js",
+  "language": "javascript",
+  "symbols": [
+    {
+      "name": "range",
+      "kind": "function",
+      "start_line": 2
+    },
+    {
+      "name": "Stream",
+      "kind": "class",
+      "start_line": 8
+    },
+    {
+      "name": "values",
+      "kind": "method",
+      "start_line": 9
+    }
+  ]
+}

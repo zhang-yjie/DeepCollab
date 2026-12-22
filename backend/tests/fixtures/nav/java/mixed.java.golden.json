@@ -1,0 +1,36 @@
+{
+  "file": "mixed.java",
+  "language": "java",
+  "symbols": [
+    {
+      "name": "App",
+      "kind": "class",
+      "start_line": 3
+    },
+    {
+      "name": "main",
+      "kind": "method",
+      "start_line": 6
+    },
+    {
+      "name": "run",
+      "kind": "method",
+      "start_line": 11
+    },
+    {
+      "name": "version",
+      "kind": "method",
+      "start_line": 18
+    },
+    {
+      "name": "Logger",
+      "kind": "class",
+      "start_line": 24
+    },
+    {
+      "name": "info",
+      "kind": "method",
+      "start_line": 25
+    }
+  ]
+}

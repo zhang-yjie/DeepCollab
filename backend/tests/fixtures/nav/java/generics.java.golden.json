@@ -1,0 +1,31 @@
+{
+  "file": "generics.java",
+  "language": "java",
+  "symbols": [
+    {
+      "name": "Collections",
+      "kind": "class",
+      "start_line": 5
+    },
+    {
+      "name": "first",
+      "kind": "method",
+      "start_line": 6
+    },
+    {
+      "name": "of",
+      "kind": "method",
+      "start_line": 10
+    },
+    {
+      "name": "Pair",
+      "kind": "class",
+      "start_line": 14
+    },
+    {
+      "name": "Pair",
+      "kind": "method",
+      "start_line": 18
+    }
+  ]
+}

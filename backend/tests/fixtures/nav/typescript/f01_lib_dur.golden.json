@@ -1,0 +1,11 @@
+{
+  "file": "f01_lib_dur.ts",
+  "language": "typescript",
+  "symbols": [
+    {
+      "name": "fmtDur",
+      "kind": "function",
+      "start_line": 3
+    }
+  ]
+}

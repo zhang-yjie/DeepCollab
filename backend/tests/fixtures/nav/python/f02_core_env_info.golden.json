@@ -1,0 +1,11 @@
+{
+  "file": "f02_core_env_info.py",
+  "language": "python",
+  "symbols": [
+    {
+      "name": "build_env_block",
+      "kind": "function",
+      "start_line": 16
+    }
+  ]
+}

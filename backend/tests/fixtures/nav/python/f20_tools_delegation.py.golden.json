@@ -1,0 +1,31 @@
+{
+  "file": "f20_tools_delegation.py",
+  "language": "python",
+  "symbols": [
+    {
+      "name": "DelegationService",
+      "kind": "class",
+      "start_line": 17
+    },
+    {
+      "name": "__init__",
+      "kind": "method",
+      "start_line": 24
+    },
+    {
+      "name": "subtask_tool",
+      "kind": "method",
+      "start_line": 27
+    },
+    {
+      "name": "delegate",
+      "kind": "method",
+      "start_line": 36
+    },
+    {
+      "name": "_failure_summary",
+      "kind": "function",
+      "start_line": 75
+    }
+  ]
+}

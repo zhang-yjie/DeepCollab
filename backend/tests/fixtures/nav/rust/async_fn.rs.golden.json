@@ -1,0 +1,26 @@
+{
+  "file": "async_fn.rs",
+  "language": "rust",
+  "symbols": [
+    {
+      "name": "fetch",
+      "kind": "function",
+      "start_line": 1
+    },
+    {
+      "name": "Client",
+      "kind": "struct",
+      "start_line": 6
+    },
+    {
+      "name": "get",
+      "kind": "method",
+      "start_line": 11
+    },
+    {
+      "name": "http_get",
+      "kind": "function",
+      "start_line": 16
+    }
+  ]
+}

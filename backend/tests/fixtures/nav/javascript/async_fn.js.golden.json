@@ -1,0 +1,26 @@
+{
+  "file": "async_fn.js",
+  "language": "javascript",
+  "symbols": [
+    {
+      "name": "load",
+      "kind": "function",
+      "start_line": 2
+    },
+    {
+      "name": "run",
+      "kind": "function",
+      "start_line": 7
+    },
+    {
+      "name": "Service",
+      "kind": "class",
+      "start_line": 11
+    },
+    {
+      "name": "query",
+      "kind": "method",
+      "start_line": 12
+    }
+  ]
+}

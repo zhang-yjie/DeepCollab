@@ -1,0 +1,11 @@
+{
+  "file": "object_methods.js",
+  "language": "javascript",
+  "symbols": [
+    {
+      "name": "request",
+      "kind": "function",
+      "start_line": 11
+    }
+  ]
+}

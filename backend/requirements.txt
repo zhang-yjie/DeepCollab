@@ -1,0 +1,14 @@
+# 运行时依赖（Deep Collab 后端）
+fastapi>=0.111.0
+uvicorn[standard]>=0.30.1
+# responses API 端点（client.responses）需要 openai>=1.66；chat_completions 路径低版本仍兼容
+openai>=1.66.0
+# llm/client.py（AsyncOpenAI 底层）与 llm/balance.py（/user/balance）直接使用
+httpx>=0.27.0
+PyJWT>=2.8.0
+pymysql>=1.1.0
+
+# 知识库 L1 语义检索（§5.5/§12#51，optional：开关默认关闭时零依赖；已实测 Python 3.13 可用）
+# fastembed>=0.8.0
+# sqlite-vec>=0.1.9
+# 首次开启需下载 embedding 模型（BAAI/bge-small-zh-v1.5 ~95MB，HF 直连超时可设 HF_ENDPOINT=https://hf-mirror.com）

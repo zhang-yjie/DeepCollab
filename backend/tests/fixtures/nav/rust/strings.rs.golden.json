@@ -1,0 +1,21 @@
+{
+  "file": "strings.rs",
+  "language": "rust",
+  "symbols": [
+    {
+      "name": "brace_count",
+      "kind": "function",
+      "start_line": 1
+    },
+    {
+      "name": "quoted",
+      "kind": "function",
+      "start_line": 5
+    },
+    {
+      "name": "raw_string",
+      "kind": "function",
+      "start_line": 9
+    }
+  ]
+}

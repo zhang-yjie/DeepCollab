@@ -1,0 +1,4 @@
+{
+  "dev": { "backend": 8700, "frontend": 5173 },
+  "prod": { "backend": 8765 }
+}

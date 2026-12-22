@@ -1,0 +1,38 @@
+........................................................................ [ 14%]
+........................................................................ [ 28%]
+........................................................................ [ 42%]
+........................................................................ [ 57%]
+........................................................................ [ 71%]
+........................................................................ [ 85%]
+..............s........................................................  [100%]
+============================== warnings summary ===============================
+backend/tests/test_collab_rest_status.py::TestCollabStatusEndpoint::test_inactive_conv_returns_active_false
+  E:\personel\superguy\DeepCollab\backend\main.py:129: DeprecationWarning: 
+          on_event is deprecated, use lifespan event handlers instead.
+  
+          Read more about it in the
+          [FastAPI docs for Lifespan Events](https://fastapi.tiangolo.com/advanced/events/).
+          
+    @app.on_event("startup")
+
+backend/tests/test_collab_rest_status.py::TestCollabStatusEndpoint::test_inactive_conv_returns_active_false
+backend/tests/test_collab_rest_status.py::TestCollabStatusEndpoint::test_inactive_conv_returns_active_false
+  D:\soft\python 3.13.0\Lib\site-packages\fastapi\applications.py:4675: DeprecationWarning: 
+          on_event is deprecated, use lifespan event handlers instead.
+  
+          Read more about it in the
+          [FastAPI docs for Lifespan Events](https://fastapi.tiangolo.com/advanced/events/).
+          
+    return self.router.on_event(event_type)  # ty: ignore[deprecated]
+
+backend/tests/test_collab_rest_status.py::TestCollabStatusEndpoint::test_inactive_conv_returns_active_false
+  E:\personel\superguy\DeepCollab\backend\main.py:270: DeprecationWarning: 
+          on_event is deprecated, use lifespan event handlers instead.
+  
+          Read more about it in the
+          [FastAPI docs for Lifespan Events](https://fastapi.tiangolo.com/advanced/events/).
+          
+    @app.on_event("shutdown")
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+502 passed, 1 skipped, 4 warnings in 32.43s

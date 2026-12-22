@@ -1,0 +1,21 @@
+{
+  "file": "f05_evolution_whitelist.py",
+  "language": "python",
+  "symbols": [
+    {
+      "name": "prompts_root",
+      "kind": "function",
+      "start_line": 13
+    },
+    {
+      "name": "is_prompt_path",
+      "kind": "function",
+      "start_line": 19
+    },
+    {
+      "name": "validate_prompt_target",
+      "kind": "function",
+      "start_line": 29
+    }
+  ]
+}

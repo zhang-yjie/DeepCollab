@@ -1,0 +1,21 @@
+{
+  "file": "strings.go",
+  "language": "go",
+  "symbols": [
+    {
+      "name": "Quote",
+      "kind": "function",
+      "start_line": 3
+    },
+    {
+      "name": "Raw",
+      "kind": "function",
+      "start_line": 7
+    },
+    {
+      "name": "BraceCount",
+      "kind": "function",
+      "start_line": 11
+    }
+  ]
+}

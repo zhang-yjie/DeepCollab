@@ -1,0 +1,36 @@
+{
+  "file": "f20_store_cost.ts",
+  "language": "typescript",
+  "symbols": [
+    {
+      "name": "CostState",
+      "kind": "interface",
+      "start_line": 5
+    },
+    {
+      "name": "useCost",
+      "kind": "function",
+      "start_line": 30
+    },
+    {
+      "name": "startTurnBudgetBase",
+      "kind": "function",
+      "start_line": 35
+    },
+    {
+      "name": "resetTurnBudgetBase",
+      "kind": "function",
+      "start_line": 44
+    },
+    {
+      "name": "costEventToStore",
+      "kind": "function",
+      "start_line": 49
+    },
+    {
+      "name": "applyBudgetSet",
+      "kind": "function",
+      "start_line": 60
+    }
+  ]
+}

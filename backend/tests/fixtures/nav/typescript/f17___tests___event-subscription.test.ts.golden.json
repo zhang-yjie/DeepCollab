@@ -1,0 +1,16 @@
+{
+  "file": "f17___tests___event-subscription.test.ts",
+  "language": "typescript",
+  "symbols": [
+    {
+      "name": "extractCases",
+      "kind": "function",
+      "start_line": 11
+    },
+    {
+      "name": "extractSubscriptions",
+      "kind": "function",
+      "start_line": 20
+    }
+  ]
+}

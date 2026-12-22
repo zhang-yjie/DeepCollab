@@ -1,0 +1,26 @@
+{
+  "file": "trait_impl.rs",
+  "language": "rust",
+  "symbols": [
+    {
+      "name": "Speaker",
+      "kind": "trait",
+      "start_line": 1
+    },
+    {
+      "name": "Dog",
+      "kind": "struct",
+      "start_line": 6
+    },
+    {
+      "name": "speak",
+      "kind": "method",
+      "start_line": 11
+    },
+    {
+      "name": "name",
+      "kind": "method",
+      "start_line": 15
+    }
+  ]
+}

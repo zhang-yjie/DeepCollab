@@ -1,0 +1,71 @@
+{
+  "file": "f08_tools_base.py",
+  "language": "python",
+  "symbols": [
+    {
+      "name": "ToolResult",
+      "kind": "class",
+      "start_line": 7
+    },
+    {
+      "name": "to_dict",
+      "kind": "method",
+      "start_line": 12
+    },
+    {
+      "name": "Tool",
+      "kind": "class",
+      "start_line": 19
+    },
+    {
+      "name": "get_openai_schema",
+      "kind": "method",
+      "start_line": 29
+    },
+    {
+      "name": "execute",
+      "kind": "method",
+      "start_line": 39
+    },
+    {
+      "name": "ToolRegistry",
+      "kind": "class",
+      "start_line": 43
+    },
+    {
+      "name": "__init__",
+      "kind": "method",
+      "start_line": 44
+    },
+    {
+      "name": "register",
+      "kind": "method",
+      "start_line": 47
+    },
+    {
+      "name": "get",
+      "kind": "method",
+      "start_line": 50
+    },
+    {
+      "name": "list_openai_schemas",
+      "kind": "method",
+      "start_line": 53
+    },
+    {
+      "name": "list_schemas",
+      "kind": "method",
+      "start_line": 61
+    },
+    {
+      "name": "list_tool_names",
+      "kind": "method",
+      "start_line": 66
+    },
+    {
+      "name": "list_descriptions",
+      "kind": "method",
+      "start_line": 69
+    }
+  ]
+}

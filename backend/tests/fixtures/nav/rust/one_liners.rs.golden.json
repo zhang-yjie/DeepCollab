@@ -1,0 +1,31 @@
+{
+  "file": "one_liners.rs",
+  "language": "rust",
+  "symbols": [
+    {
+      "name": "noop",
+      "kind": "function",
+      "start_line": 1
+    },
+    {
+      "name": "add",
+      "kind": "function",
+      "start_line": 3
+    },
+    {
+      "name": "Empty",
+      "kind": "struct",
+      "start_line": 5
+    },
+    {
+      "name": "Single",
+      "kind": "struct",
+      "start_line": 7
+    },
+    {
+      "name": "double",
+      "kind": "method",
+      "start_line": 12
+    }
+  ]
+}

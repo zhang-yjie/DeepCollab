@@ -1,0 +1,11 @@
+{
+  "file": "f03_llm_balance.py",
+  "language": "python",
+  "symbols": [
+    {
+      "name": "query_balance",
+      "kind": "function",
+      "start_line": 14
+    }
+  ]
+}

@@ -1,0 +1,16 @@
+{
+  "file": "closures.go",
+  "language": "go",
+  "symbols": [
+    {
+      "name": "MakeAdder",
+      "kind": "function",
+      "start_line": 3
+    },
+    {
+      "name": "MakeCounter",
+      "kind": "function",
+      "start_line": 9
+    }
+  ]
+}

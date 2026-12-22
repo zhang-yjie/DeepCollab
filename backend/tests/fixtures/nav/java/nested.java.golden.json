@@ -1,0 +1,31 @@
+{
+  "file": "nested.java",
+  "language": "java",
+  "symbols": [
+    {
+      "name": "Outer",
+      "kind": "class",
+      "start_line": 3
+    },
+    {
+      "name": "Inner",
+      "kind": "class",
+      "start_line": 6
+    },
+    {
+      "name": "bump",
+      "kind": "method",
+      "start_line": 7
+    },
+    {
+      "name": "Nested",
+      "kind": "class",
+      "start_line": 13
+    },
+    {
+      "name": "tag",
+      "kind": "method",
+      "start_line": 14
+    }
+  ]
+}

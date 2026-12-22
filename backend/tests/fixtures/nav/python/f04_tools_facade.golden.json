@@ -1,0 +1,31 @@
+{
+  "file": "f04_tools_facade.py",
+  "language": "python",
+  "symbols": [
+    {
+      "name": "ToolService",
+      "kind": "class",
+      "start_line": 14
+    },
+    {
+      "name": "__init__",
+      "kind": "method",
+      "start_line": 22
+    },
+    {
+      "name": "list_schemas",
+      "kind": "method",
+      "start_line": 29
+    },
+    {
+      "name": "get",
+      "kind": "method",
+      "start_line": 38
+    },
+    {
+      "name": "add_filter",
+      "kind": "method",
+      "start_line": 41
+    }
+  ]
+}

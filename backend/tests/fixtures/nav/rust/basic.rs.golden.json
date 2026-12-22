@@ -1,0 +1,26 @@
+{
+  "file": "basic.rs",
+  "language": "rust",
+  "symbols": [
+    {
+      "name": "Counter",
+      "kind": "struct",
+      "start_line": 1
+    },
+    {
+      "name": "new",
+      "kind": "method",
+      "start_line": 6
+    },
+    {
+      "name": "increment",
+      "kind": "method",
+      "start_line": 10
+    },
+    {
+      "name": "value",
+      "kind": "method",
+      "start_line": 14
+    }
+  ]
+}

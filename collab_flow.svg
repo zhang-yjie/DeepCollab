@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1400" height="300" viewBox="0 0 1400 300" font-family="Microsoft YaHei, PingFang SC, sans-serif">
+  <defs>
+    <marker id="arrow" markerWidth="10" markerHeight="10" refX="9" refY="3" orient="auto">
+      <path d="M0,0 L9,3 L0,6 Z" fill="#555"/>
+    </marker>
+  </defs>
+  <rect width="1400" height="300" fill="#ffffff"/>
+  <text x="700" y="45" text-anchor="middle" font-size="24" font-weight="bold" fill="#333">协作分工流程（简图）</text>
+  <g font-size="17" text-anchor="middle">
+    <rect x="20" y="110" width="170" height="70" rx="10" fill="#ececec" stroke="#999"/>
+    <text x="105" y="140" fill="#333">用户消息</text>
+    <text x="105" y="163" font-size="14" fill="#777">含「协作分工」</text>
+    <rect x="215" y="110" width="170" height="70" rx="10" fill="#fde9c8" stroke="#d19a3d"/>
+    <text x="300" y="140" fill="#7a5217">激活闸门</text>
+    <text x="300" y="163" font-size="14" fill="#a97c3a">创建技能实例</text>
+    <rect x="410" y="110" width="170" height="70" rx="10" fill="#dcebf7" stroke="#5b8db8"/>
+    <text x="495" y="140" fill="#1f4e79">1 需求分析</text>
+    <text x="495" y="163" font-size="14" fill="#4a7ba6">专家·只读</text>
+    <rect x="605" y="110" width="170" height="70" rx="10" fill="#dcebf7" stroke="#5b8db8"/>
+    <text x="690" y="140" fill="#1f4e79">2 方案计划</text>
+    <text x="690" y="163" font-size="14" fill="#4a7ba6">专家·只读</text>
+    <rect x="800" y="110" width="170" height="70" rx="10" fill="#dcebf7" stroke="#5b8db8"/>
+    <text x="885" y="140" fill="#1f4e79">3 实施</text>
+    <text x="885" y="163" font-size="14" fill="#4a7ba6">临时工·可改码</text>
+    <rect x="995" y="110" width="170" height="70" rx="10" fill="#dcebf7" stroke="#5b8db8"/>
+    <text x="1080" y="140" fill="#1f4e79">4 独立评审</text>
+    <text x="1080" y="163" font-size="14" fill="#4a7ba6">评审员·验收</text>
+    <rect x="1190" y="110" width="170" height="70" rx="10" fill="#e2f0e2" stroke="#6a9e6a"/>
+    <text x="1275" y="140" fill="#2f5d2f">完成</text>
+    <text x="1275" y="163" font-size="14" fill="#5d8a5d">释放·回 Solo</text>
+  </g>
+  <g stroke="#555" stroke-width="2" marker-end="url(#arrow)">
+    <line x1="190" y1="145" x2="211" y2="145"/>
+    <line x1="385" y1="145" x2="406" y2="145"/>
+    <line x1="580" y1="145" x2="601" y2="145"/>
+    <line x1="775" y1="145" x2="796" y2="145"/>
+    <line x1="970" y1="145" x2="991" y2="145"/>
+    <line x1="1165" y1="145" x2="1186" y2="145"/>
+  </g>
+  <text x="700" y="235" text-anchor="middle" font-size="16" fill="#8a6d1f">每阶段结束停靠等确认：「继续」进下一阶段，其他输入按修改意见重跑本阶段</text>
+  <text x="700" y="262" text-anchor="middle" font-size="16" fill="#8a6d1f">上一阶段结果摘要传给下一阶段；实例进度落库，重启可恢复</text>
+</svg>

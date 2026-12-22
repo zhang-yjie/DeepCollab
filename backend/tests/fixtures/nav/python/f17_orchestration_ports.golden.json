@@ -1,0 +1,151 @@
+{
+  "file": "f17_orchestration_ports.py",
+  "language": "python",
+  "symbols": [
+    {
+      "name": "RoleTurnRunner",
+      "kind": "class",
+      "start_line": 20
+    },
+    {
+      "name": "run_role_turn",
+      "kind": "method",
+      "start_line": 27
+    },
+    {
+      "name": "ToolSchemaProvider",
+      "kind": "class",
+      "start_line": 40
+    },
+    {
+      "name": "list_openai_schemas",
+      "kind": "method",
+      "start_line": 43
+    },
+    {
+      "name": "get",
+      "kind": "method",
+      "start_line": 46
+    },
+    {
+      "name": "CheckpointPort",
+      "kind": "class",
+      "start_line": 51
+    },
+    {
+      "name": "maybe_recover",
+      "kind": "method",
+      "start_line": 54
+    },
+    {
+      "name": "finish",
+      "kind": "method",
+      "start_line": 57
+    },
+    {
+      "name": "BudgetService",
+      "kind": "class",
+      "start_line": 62
+    },
+    {
+      "name": "check",
+      "kind": "method",
+      "start_line": 65
+    },
+    {
+      "name": "advise",
+      "kind": "method",
+      "start_line": 68
+    },
+    {
+      "name": "StateStore",
+      "kind": "class",
+      "start_line": 73
+    },
+    {
+      "name": "load",
+      "kind": "method",
+      "start_line": 76
+    },
+    {
+      "name": "save",
+      "kind": "method",
+      "start_line": 79
+    },
+    {
+      "name": "LLMClient",
+      "kind": "class",
+      "start_line": 84
+    },
+    {
+      "name": "chat_completion",
+      "kind": "method",
+      "start_line": 87
+    },
+    {
+      "name": "stream_chat_with_tools",
+      "kind": "method",
+      "start_line": 90
+    },
+    {
+      "name": "TextIntentClassifier",
+      "kind": "class",
+      "start_line": 95
+    },
+    {
+      "name": "classify",
+      "kind": "method",
+      "start_line": 98
+    },
+    {
+      "name": "MessageStore",
+      "kind": "class",
+      "start_line": 103
+    },
+    {
+      "name": "add_message",
+      "kind": "method",
+      "start_line": 106
+    },
+    {
+      "name": "get_messages",
+      "kind": "method",
+      "start_line": 109
+    },
+    {
+      "name": "EventPublisher",
+      "kind": "class",
+      "start_line": 114
+    },
+    {
+      "name": "publish",
+      "kind": "method",
+      "start_line": 117
+    },
+    {
+      "name": "DelegationPort",
+      "kind": "class",
+      "start_line": 122
+    },
+    {
+      "name": "delegate",
+      "kind": "method",
+      "start_line": 125
+    },
+    {
+      "name": "ConfigProviderPort",
+      "kind": "class",
+      "start_line": 130
+    },
+    {
+      "name": "load",
+      "kind": "method",
+      "start_line": 133
+    },
+    {
+      "name": "save",
+      "kind": "method",
+      "start_line": 136
+    }
+  ]
+}

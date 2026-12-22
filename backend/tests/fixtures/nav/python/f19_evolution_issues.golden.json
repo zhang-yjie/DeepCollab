@@ -1,0 +1,46 @@
+{
+  "file": "f19_evolution_issues.py",
+  "language": "python",
+  "symbols": [
+    {
+      "name": "_issues_path",
+      "kind": "function",
+      "start_line": 19
+    },
+    {
+      "name": "load_issues",
+      "kind": "function",
+      "start_line": 27
+    },
+    {
+      "name": "_atomic_write_json",
+      "kind": "function",
+      "start_line": 43
+    },
+    {
+      "name": "save_issues",
+      "kind": "function",
+      "start_line": 52
+    },
+    {
+      "name": "append_issues",
+      "kind": "function",
+      "start_line": 56
+    },
+    {
+      "name": "open_issues",
+      "kind": "function",
+      "start_line": 88
+    },
+    {
+      "name": "mark_issues_by_conv",
+      "kind": "function",
+      "start_line": 93
+    },
+    {
+      "name": "mark_issue",
+      "kind": "function",
+      "start_line": 107
+    }
+  ]
+}

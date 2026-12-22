@@ -1,0 +1,11 @@
+{
+  "file": "f12_llm_pricing.py",
+  "language": "python",
+  "symbols": [
+    {
+      "name": "calc_cost",
+      "kind": "function",
+      "start_line": 31
+    }
+  ]
+}

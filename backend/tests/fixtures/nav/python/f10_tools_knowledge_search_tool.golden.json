@@ -1,0 +1,16 @@
+{
+  "file": "f10_tools_knowledge_search_tool.py",
+  "language": "python",
+  "symbols": [
+    {
+      "name": "KnowledgeSearchTool",
+      "kind": "class",
+      "start_line": 16
+    },
+    {
+      "name": "execute",
+      "kind": "method",
+      "start_line": 38
+    }
+  ]
+}

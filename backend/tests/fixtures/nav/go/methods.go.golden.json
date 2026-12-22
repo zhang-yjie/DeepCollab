@@ -1,0 +1,26 @@
+{
+  "file": "methods.go",
+  "language": "go",
+  "symbols": [
+    {
+      "name": "Rect",
+      "kind": "struct",
+      "start_line": 3
+    },
+    {
+      "name": "Area",
+      "kind": "method",
+      "start_line": 7
+    },
+    {
+      "name": "Scale",
+      "kind": "method",
+      "start_line": 11
+    },
+    {
+      "name": "Perimeter",
+      "kind": "method",
+      "start_line": 16
+    }
+  ]
+}

@@ -1,0 +1,21 @@
+{
+  "file": "f13_orchestration_context_usage.py",
+  "language": "python",
+  "symbols": [
+    {
+      "name": "context_window_for_model",
+      "kind": "function",
+      "start_line": 35
+    },
+    {
+      "name": "estimate_context_used",
+      "kind": "function",
+      "start_line": 58
+    },
+    {
+      "name": "fsm_progress",
+      "kind": "function",
+      "start_line": 76
+    }
+  ]
+}

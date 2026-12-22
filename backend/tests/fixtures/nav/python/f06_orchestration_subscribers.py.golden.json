@@ -1,0 +1,16 @@
+{
+  "file": "f06_orchestration_subscribers.py",
+  "language": "python",
+  "symbols": [
+    {
+      "name": "trace_subscriber",
+      "kind": "function",
+      "start_line": 19
+    },
+    {
+      "name": "install_subscribers",
+      "kind": "function",
+      "start_line": 37
+    }
+  ]
+}

@@ -1,0 +1,26 @@
+{
+  "file": "basic.go",
+  "language": "go",
+  "symbols": [
+    {
+      "name": "New",
+      "kind": "function",
+      "start_line": 3
+    },
+    {
+      "name": "Counter",
+      "kind": "struct",
+      "start_line": 7
+    },
+    {
+      "name": "Add",
+      "kind": "method",
+      "start_line": 11
+    },
+    {
+      "name": "Value",
+      "kind": "method",
+      "start_line": 15
+    }
+  ]
+}

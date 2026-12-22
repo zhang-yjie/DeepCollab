@@ -1,0 +1,21 @@
+{
+  "file": "f16_orchestration_schema_check.py",
+  "language": "python",
+  "symbols": [
+    {
+      "name": "validate_plan_list",
+      "kind": "function",
+      "start_line": 14
+    },
+    {
+      "name": "validate_test_list",
+      "kind": "function",
+      "start_line": 47
+    },
+    {
+      "name": "validate_verdict",
+      "kind": "function",
+      "start_line": 73
+    }
+  ]
+}

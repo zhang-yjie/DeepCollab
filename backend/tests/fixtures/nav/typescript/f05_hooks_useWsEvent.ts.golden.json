@@ -1,0 +1,11 @@
+{
+  "file": "f05_hooks_useWsEvent.ts",
+  "language": "typescript",
+  "symbols": [
+    {
+      "name": "useWsEvent",
+      "kind": "function",
+      "start_line": 8
+    }
+  ]
+}

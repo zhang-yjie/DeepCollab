@@ -1,0 +1,16 @@
+{
+  "file": "comments.java",
+  "language": "java",
+  "symbols": [
+    {
+      "name": "Commented",
+      "kind": "class",
+      "start_line": 3
+    },
+    {
+      "name": "braceCount",
+      "kind": "method",
+      "start_line": 5
+    }
+  ]
+}

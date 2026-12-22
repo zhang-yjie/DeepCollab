@@ -1,0 +1,11 @@
+{
+  "file": "f13_components_PermissionModal.tsx",
+  "language": "typescript",
+  "symbols": [
+    {
+      "name": "PermissionModal",
+      "kind": "function",
+      "start_line": 5
+    }
+  ]
+}

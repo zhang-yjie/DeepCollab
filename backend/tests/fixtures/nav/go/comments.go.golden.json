@@ -1,0 +1,11 @@
+{
+  "file": "comments.go",
+  "language": "go",
+  "symbols": [
+    {
+      "name": "Trim",
+      "kind": "function",
+      "start_line": 4
+    }
+  ]
+}

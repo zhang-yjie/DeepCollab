@@ -1,0 +1,26 @@
+{
+  "file": "strings_braces.js",
+  "language": "javascript",
+  "symbols": [
+    {
+      "name": "parseTemplate",
+      "kind": "function",
+      "start_line": 2
+    },
+    {
+      "name": "regexLike",
+      "kind": "function",
+      "start_line": 9
+    },
+    {
+      "name": "Escaper",
+      "kind": "class",
+      "start_line": 14
+    },
+    {
+      "name": "escape",
+      "kind": "method",
+      "start_line": 15
+    }
+  ]
+}

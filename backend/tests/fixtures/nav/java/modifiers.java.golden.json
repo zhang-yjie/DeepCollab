@@ -1,0 +1,21 @@
+{
+  "file": "modifiers.java",
+  "language": "java",
+  "symbols": [
+    {
+      "name": "Utils",
+      "kind": "class",
+      "start_line": 3
+    },
+    {
+      "name": "join",
+      "kind": "method",
+      "start_line": 6
+    },
+    {
+      "name": "log",
+      "kind": "method",
+      "start_line": 15
+    }
+  ]
+}

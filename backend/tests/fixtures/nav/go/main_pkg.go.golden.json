@@ -1,0 +1,16 @@
+{
+  "file": "main_pkg.go",
+  "language": "go",
+  "symbols": [
+    {
+      "name": "main",
+      "kind": "function",
+      "start_line": 5
+    },
+    {
+      "name": "helper",
+      "kind": "function",
+      "start_line": 9
+    }
+  ]
+}

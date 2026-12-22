@@ -1,0 +1,41 @@
+{
+  "file": "f14_config_providers.py",
+  "language": "python",
+  "symbols": [
+    {
+      "name": "mask_api_key",
+      "kind": "function",
+      "start_line": 28
+    },
+    {
+      "name": "is_masked_key",
+      "kind": "function",
+      "start_line": 38
+    },
+    {
+      "name": "CredentialResolver",
+      "kind": "class",
+      "start_line": 45
+    },
+    {
+      "name": "__init__",
+      "kind": "method",
+      "start_line": 54
+    },
+    {
+      "name": "resolve",
+      "kind": "method",
+      "start_line": 57
+    },
+    {
+      "name": "invalidate",
+      "kind": "method",
+      "start_line": 77
+    },
+    {
+      "name": "resolve_providers",
+      "kind": "method",
+      "start_line": 84
+    }
+  ]
+}

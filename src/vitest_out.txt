@@ -1,0 +1,207 @@
+
+[1m[7m[36m RUN [39m[27m[22m [36mv2.1.9 [39m[90mE:/personel/superguy/DeepCollab[39m
+
+[90mstdout[2m | src/__tests__/ws-manager.test.ts[2m > [22m[2mws-manager 连接与指数退避[2m > [22m[2m状态流转：idle → connecting → open → closed
+[22m[39m[ws] 连接关闭 code=0 wasClean=false reason=(空) 重连尝试=0
+
+[90mstdout[2m | src/__tests__/ws-manager.test.ts[2m > [22m[2mws-manager 连接与指数退避[2m > [22m[2m指数退避封顶 30s（2s→4s→8s→16s→30s→30s）
+[22m[39m[ws] 连接关闭 code=0 wasClean=false reason=(空) 重连尝试=0
+
+[90mstdout[2m | src/__tests__/ws-manager.test.ts[2m > [22m[2mws-manager 连接与指数退避[2m > [22m[2m指数退避封顶 30s（2s→4s→8s→16s→30s→30s）
+[22m[39m[ws] 连接关闭 code=0 wasClean=false reason=(空) 重连尝试=1
+[ws] 连接关闭 code=0 wasClean=false reason=(空) 重连尝试=2
+[ws] 连接关闭 code=0 wasClean=false reason=(空) 重连尝试=3
+[ws] 连接关闭 code=0 wasClean=false reason=(空) 重连尝试=4
+[ws] 连接关闭 code=0 wasClean=false reason=(空) 重连尝试=5
+[ws] 连接关闭 code=0 wasClean=false reason=(空) 重连尝试=6
+
+[90mstdout[2m | src/__tests__/ws-manager.test.ts[2m > [22m[2mws-manager 连接与指数退避[2m > [22m[2mdisconnect 后不再自动重连（userClosed）
+[22m[39m[ws] 连接关闭 code=0 wasClean=false reason=(空) 重连尝试=0
+
+[90mstdout[2m | src/__tests__/ws-manager.test.ts[2m > [22m[2mws-manager 连接与指数退避[2m > [22m[2mconnect 幂等：已 open/connecting 不再新建连接
+[22m[39m[ws] 连接关闭 code=0 wasClean=false reason=(空) 重连尝试=0
+
+[90mstdout[2m | src/__tests__/ws-manager.test.ts[2m > [22m[2mws-manager 连接与指数退避[2m > [22m[2monopen 重置退避计数（重连成功后延迟回到 2s）
+[22m[39m[ws] 连接关闭 code=0 wasClean=false reason=(空) 重连尝试=0
+
+[90mstdout[2m | src/__tests__/ws-manager.test.ts[2m > [22m[2mws-manager 连接与指数退避[2m > [22m[2monopen 重置退避计数（重连成功后延迟回到 2s）
+[22m[39m[ws] 连接关闭 code=0 wasClean=false reason=(空) 重连尝试=0
+[ws] 连接关闭 code=0 wasClean=false reason=(空) 重连尝试=1
+
+[90mstderr[2m | src/__tests__/ws-manager.test.ts[2m > [22m[2mws-manager 重发队列（P2-3）[2m > [22m[2m断线时指令类 4 种消息入队（chat/manual_fold/set_budget/stop）
+[22m[39m[ws] 连接未就绪，消息已入待重发队列（chat，队列 1）
+[ws] 连接未就绪，消息已入待重发队列（manual_fold，队列 2）
+[ws] 连接未就绪，消息已入待重发队列（set_budget，队列 3）
+[ws] 连接未就绪，消息已入待重发队列（stop，队列 4）
+
+[90mstderr[2m | src/__tests__/ws-manager.test.ts[2m > [22m[2mws-manager 重发队列（P2-3）[2m > [22m[2m队列上限 20：超限不积压（不丢已入队，拒绝新增）
+[22m[39m[ws] 连接未就绪，消息已入待重发队列（chat，队列 1）
+[ws] 连接未就绪，消息已入待重发队列（chat，队列 2）
+[ws] 连接未就绪，消息已入待重发队列（chat，队列 3）
+[ws] 连接未就绪，消息已入待重发队列（chat，队列 4）
+[ws] 连接未就绪，消息已入待重发队列（chat，队列 5）
+[ws] 连接未就绪，消息已入待重发队列（chat，队列 6）
+[ws] 连接未就绪，消息已入待重发队列（chat，队列 7）
+[ws] 连接未就绪，消息已入待重发队列（chat，队列 8）
+[ws] 连接未就绪，消息已入待重发队列（chat，队列 9）
+[ws] 连接未就绪，消息已入待重发队列（chat，队列 10）
+[ws] 连接未就绪，消息已入待重发队列（chat，队列 11）
+[ws] 连接未就绪，消息已入待重发队列（chat，队列 12）
+[ws] 连接未就绪，消息已入待重发队列（chat，队列 13）
+[ws] 连接未就绪，消息已入待重发队列（chat，队列 14）
+[ws] 连接未就绪，消息已入待重发队列（chat，队列 15）
+[ws] 连接未就绪，消息已入待重发队列（chat，队列 16）
+[ws] 连接未就绪，消息已入待重发队列（chat，队列 17）
+[ws] 连接未就绪，消息已入待重发队列（chat，队列 18）
+[ws] 连接未就绪，消息已入待重发队列（chat，队列 19）
+[ws] 连接未就绪，消息已入待重发队列（chat，队列 20）
+
+[90mstdout[2m | src/__tests__/ws-manager.test.ts[2m > [22m[2mws-manager 重发队列（P2-3）[2m > [22m[2m连接恢复（open）后按序补发队列，发送失败保留待下轮
+[22m[39m[ws] 连接关闭 code=0 wasClean=false reason=(空) 重连尝试=0
+
+[90mstderr[2m | src/__tests__/ws-manager.test.ts[2m > [22m[2mws-manager 重发队列（P2-3）[2m > [22m[2m连接恢复（open）后按序补发队列，发送失败保留待下轮
+[22m[39m[ws] 连接未就绪，消息已入待重发队列（chat，队列 1）
+[ws] 连接未就绪，消息已入待重发队列（chat，队列 2）
+[ws] 重连补发 2 条积压消息
+
+[90mstdout[2m | src/__tests__/ws-manager.test.ts[2m > [22m[2mws-manager 重发队列（P2-3）[2m > [22m[2m补发时发送失败的消息保留在队列（下轮重连再试）
+[22m[39m[ws] 连接关闭 code=0 wasClean=false reason=(空) 重连尝试=0
+
+[90mstderr[2m | src/__tests__/ws-manager.test.ts[2m > [22m[2mws-manager 重发队列（P2-3）[2m > [22m[2m补发时发送失败的消息保留在队列（下轮重连再试）
+[22m[39m[ws] 连接未就绪，消息已入待重发队列（chat，队列 1）
+[ws] 连接未就绪，消息已入待重发队列（chat，队列 2）
+[ws] 重连补发 1 条积压消息
+
+[90mstdout[2m | src/__tests__/ws-manager.test.ts[2m > [22m[2mws-manager 重发队列（P2-3）[2m > [22m[2mopen 状态下 send 直接发送
+[22m[39m[ws] 连接关闭 code=0 wasClean=false reason=(空) 重连尝试=0
+
+[90mstdout[2m | src/__tests__/ws-manager.test.ts[2m > [22m[2mws-manager 事件分发与订阅[2m > [22m[2m已注册事件正常分发；未知事件 warn
+[22m[39m[ws] 连接关闭 code=0 wasClean=false reason=(空) 重连尝试=0
+
+[90mstdout[2m | src/__tests__/ws-manager.test.ts[2m > [22m[2mws-manager 事件分发与订阅[2m > [22m[2m退订后不再分发；空集合自动清理
+[22m[39m[ws] 连接关闭 code=0 wasClean=false reason=(空) 重连尝试=0
+
+[90mstdout[2m | src/__tests__/ws-manager.test.ts[2m > [22m[2mws-manager 事件分发与订阅[2m > [22m[2m非 JSON 消息忽略；无 type 消息忽略（不崩溃不告警）
+[22m[39m[ws] 连接关闭 code=0 wasClean=false reason=(空) 重连尝试=0
+
+[90mstdout[2m | src/__tests__/ws-manager.test.ts[2m > [22m[2mws-manager 事件分发与订阅[2m > [22m[2msubscribeStatus 状态变更通知与退订
+[22m[39m[ws] 连接关闭 code=0 wasClean=false reason=(空) 重连尝试=0
+[ws] 连接关闭 code=0 wasClean=false reason=(空) 重连尝试=0
+
+ [32m✓[39m src/__tests__/effort-policy.test.ts [2m([22m[2m11 tests[22m[2m)[22m[90m 8[2mms[22m[39m
+[90mstdout[2m | src/__tests__/ws-manager.test.ts[2m > [22m[2mws-manager 心跳（P2-3）[2m > [22m[2mopen 后每 25s 发 ping
+[22m[39m[ws] 连接关闭 code=0 wasClean=false reason=(空) 重连尝试=0
+
+[90mstdout[2m | src/__tests__/ws-manager.test.ts[2m > [22m[2mws-manager 心跳（P2-3）[2m > [22m[2m心跳发送失败（半开连接）→ close 走重连
+[22m[39m[ws] 连接关闭 code=0 wasClean=false reason=(空) 重连尝试=0
+
+[90mstdout[2m | src/__tests__/ws-manager.test.ts[2m > [22m[2mws-manager 心跳（P2-3）[2m > [22m[2m心跳发送失败（半开连接）→ close 走重连
+[22m[39m[ws] 连接关闭 code=0 wasClean=false reason=(空) 重连尝试=1
+
+[90mstdout[2m | src/__tests__/ws-manager.test.ts[2m > [22m[2mws-manager 断线补拉（v3.57）[2m > [22m[2m首次连接（无游标）不触发补拉
+[22m[39m[ws] 连接关闭 code=0 wasClean=false reason=(空) 重连尝试=0
+
+[90mstdout[2m | src/__tests__/ws-manager.test.ts[2m > [22m[2mws-manager 断线补拉（v3.57）[2m > [22m[2m重连后按游标补拉并重放断线期间事件
+[22m[39m[ws] 连接关闭 code=0 wasClean=false reason=(空) 重连尝试=0
+
+[90mstdout[2m | src/__tests__/ws-manager.test.ts[2m > [22m[2mws-manager 断线补拉（v3.57）[2m > [22m[2m重连后按游标补拉并重放断线期间事件
+[22m[39m[ws] 连接关闭 code=0 wasClean=false reason=(空) 重连尝试=0
+
+[90mstdout[2m | src/__tests__/ws-manager.test.ts[2m > [22m[2mws-manager 断线补拉（v3.57）[2m > [22m[2m重放请求挂起期间到达的实时事件入队，重放完成后按序补发
+[22m[39m[ws] 连接关闭 code=0 wasClean=false reason=(空) 重连尝试=0
+
+[90mstdout[2m | src/__tests__/ws-manager.test.ts[2m > [22m[2mws-manager 断线补拉（v3.57）[2m > [22m[2m重放请求挂起期间到达的实时事件入队，重放完成后按序补发
+[22m[39m[ws] 连接关闭 code=0 wasClean=false reason=(空) 重连尝试=0
+
+[90mstdout[2m | src/__tests__/ws-manager.test.ts[2m > [22m[2mws-manager 断线补拉（v3.57）[2m > [22m[2m断层（truncated）→ 分发 replay_gap 并重置游标
+[22m[39m[ws] 连接关闭 code=0 wasClean=false reason=(空) 重连尝试=0
+[ws] 连接关闭 code=0 wasClean=false reason=(空) 重连尝试=0
+[ws] 连接关闭 code=0 wasClean=false reason=(空) 重连尝试=0
+
+[90mstdout[2m | src/__tests__/ws-manager.test.ts[2m > [22m[2mws-manager 断线补拉（v3.57）[2m > [22m[2m补拉失败静默（保留游标，下次重连再试）
+[22m[39m[ws] 连接关闭 code=0 wasClean=false reason=(空) 重连尝试=0
+[ws] 连接关闭 code=0 wasClean=false reason=(空) 重连尝试=0
+[ws] 连接关闭 code=0 wasClean=false reason=(空) 重连尝试=0
+
+[90mstdout[2m | src/__tests__/ws-manager.test.ts[2m > [22m[2mws-manager 断线补拉（v3.57）[2m > [22m[2m快照包含请求发出后到达的实时事件 → 补发时按 seq 去重（不重复处理）
+[22m[39m[ws] 连接关闭 code=0 wasClean=false reason=(空) 重连尝试=0
+[ws] 连接关闭 code=0 wasClean=false reason=(空) 重连尝试=0
+
+[90mstdout[2m | src/__tests__/ws-manager.test.ts[2m > [22m[2mws-manager 断线补拉（v3.57）[2m > [22m[2m后端重启（epoch 变化 + next_seq 小于旧游标）→ 游标重置为新序号（不锁死）
+[22m[39m[ws] 连接关闭 code=0 wasClean=false reason=(空) 重连尝试=0
+[ws] 连接关闭 code=0 wasClean=false reason=(空) 重连尝试=0
+[ws] 连接关闭 code=0 wasClean=false reason=(空) 重连尝试=0
+
+[90mstdout[2m | src/__tests__/ws-manager.test.ts[2m > [22m[2mws-manager 断线补拉（v3.57）[2m > [22m[2m重放成功后游标推进——再次断线重连不重复拉取已分发事件
+[22m[39m[ws] 连接关闭 code=0 wasClean=false reason=(空) 重连尝试=0
+[ws] 连接关闭 code=0 wasClean=false reason=(空) 重连尝试=0
+[ws] 连接关闭 code=0 wasClean=false reason=(空) 重连尝试=0
+
+[90mstdout[2m | src/__tests__/ws-manager.test.ts[2m > [22m[2mws-manager 断线补拉（v3.57）[2m > [22m[2m后端重启且缓冲为空（next_seq=0）→ 游标归零但纪元保留，下次断线按 after=0 补拉全量
+[22m[39m[ws] 连接关闭 code=0 wasClean=false reason=(空) 重连尝试=0
+[ws] 连接关闭 code=0 wasClean=false reason=(空) 重连尝试=0
+[ws] 连接关闭 code=0 wasClean=false reason=(空) 重连尝试=0
+
+[90mstdout[2m | src/__tests__/ws-manager.test.ts[2m > [22m[2mws-manager 断线补拉（v3.57）[2m > [22m[2m重放期间后端重启（响应纪元变化 + truncated）→ 新纪元快照照常重放，游标重置
+[22m[39m[ws] 连接关闭 code=0 wasClean=false reason=(空) 重连尝试=0
+[ws] 连接关闭 code=0 wasClean=false reason=(空) 重连尝试=0
+[ws] 连接关闭 code=0 wasClean=false reason=(空) 重连尝试=0
+
+[90mstdout[2m | src/__tests__/ws-manager.test.ts[2m > [22m[2mws-manager 断线补拉（v3.57）[2m > [22m[2m快照在途时后端重启（响应纪元与请求一致但快照事件过期）→ 中断重放 + 游标作废
+[22m[39m[ws] 连接关闭 code=0 wasClean=false reason=(空) 重连尝试=0
+
+[90mstdout[2m | src/__tests__/ws-manager.test.ts[2m > [22m[2mws-manager 断线补拉（v3.57）[2m > [22m[2m快照在途时后端重启（响应纪元与请求一致但快照事件过期）→ 中断重放 + 游标作废
+[22m[39m[ws] 连接关闭 code=0 wasClean=false reason=(空) 重连尝试=0
+
+[90mstdout[2m | src/__tests__/ws-manager.test.ts[2m > [22m[2mws-manager 断线补拉（v3.57）[2m > [22m[2m快照在途时后端重启（响应纪元与请求一致但快照事件过期）→ 中断重放 + 游标作废
+[22m[39m[ws] 连接关闭 code=0 wasClean=false reason=(空) 重连尝试=0
+
+[90mstdout[2m | src/__tests__/ws-manager.test.ts[2m > [22m[2mws-manager 断线补拉（v3.57）[2m > [22m[2m补发队列分发的事件推进游标（快照后到达的实时事件计入下次 after）
+[22m[39m[ws] 连接关闭 code=0 wasClean=false reason=(空) 重连尝试=0
+
+[90mstdout[2m | src/__tests__/ws-manager.test.ts[2m > [22m[2mws-manager 断线补拉（v3.57）[2m > [22m[2m补发队列分发的事件推进游标（快照后到达的实时事件计入下次 after）
+[22m[39m[ws] 连接关闭 code=0 wasClean=false reason=(空) 重连尝试=0
+[ws] 连接关闭 code=0 wasClean=false reason=(空) 重连尝试=0
+
+[90mstdout[2m | src/__tests__/ws-manager.test.ts[2m > [22m[2mws-manager 断线补拉（v3.57）[2m > [22m[2m重放完成后收到新纪元实时事件（后端重启）→ 游标作废，下次重连 after=0 全量
+[22m[39m[ws] 连接关闭 code=0 wasClean=false reason=(空) 重连尝试=0
+[ws] 连接关闭 code=0 wasClean=false reason=(空) 重连尝试=0
+[ws] 连接关闭 code=0 wasClean=false reason=(空) 重连尝试=0
+
+ [32m✓[39m src/__tests__/ws-manager.test.ts [2m([22m[2m31 tests[22m[2m)[22m[90m 67[2mms[22m[39m
+ [32m✓[39m src/__tests__/event-subscription.test.ts [2m([22m[2m2 tests[22m[2m)[22m[90m 5[2mms[22m[39m
+ [32m✓[39m src/__tests__/sanitize-tool-leak.test.ts [2m([22m[2m11 tests[22m[2m)[22m[90m 11[2mms[22m[39m
+ [32m✓[39m src/__tests__/group-messages.test.ts [2m([22m[2m7 tests[22m[2m)[22m[90m 8[2mms[22m[39m
+ [32m✓[39m src/__tests__/pipeline-plan-emitted.test.ts [2m([22m[2m4 tests[22m[2m)[22m[90m 8[2mms[22m[39m
+ [32m✓[39m src/__tests__/steer-insert.test.ts [2m([22m[2m3 tests[22m[2m)[22m[90m 6[2mms[22m[39m
+ [32m✓[39m src/__tests__/conv-pipeline-isolation.test.ts [2m([22m[2m8 tests[22m[2m)[22m[90m 12[2mms[22m[39m
+ [32m✓[39m src/__tests__/msg-activity.test.ts [2m([22m[2m6 tests[22m[2m)[22m[90m 5[2mms[22m[39m
+ [32m✓[39m src/__tests__/subtasks-store.test.ts [2m([22m[2m5 tests[22m[2m)[22m[90m 10[2mms[22m[39m
+ [32m✓[39m src/__tests__/messages-ui.test.ts [2m([22m[2m24 tests[22m[2m)[22m[90m 22[2mms[22m[39m
+ [32m✓[39m src/__tests__/smoke.test.ts [2m([22m[2m24 tests[22m[2m)[22m[90m 26[2mms[22m[39m
+ [32m✓[39m src/__tests__/conversation-title-store.test.ts [2m([22m[2m2 tests[22m[2m)[22m[90m 6[2mms[22m[39m
+ [32m✓[39m src/__tests__/role-models.test.ts [2m([22m[2m4 tests[22m[2m)[22m[90m 9[2mms[22m[39m
+ [32m✓[39m src/__tests__/running-conv-store.test.ts [2m([22m[2m5 tests[22m[2m)[22m[90m 11[2mms[22m[39m
+ [32m✓[39m src/__tests__/role-efforts.test.ts [2m([22m[2m13 tests[22m[2m)[22m[90m 13[2mms[22m[39m
+ [32m✓[39m src/__tests__/bootstrap-retry.test.ts [2m([22m[2m7 tests[22m[2m)[22m[90m 69[2mms[22m[39m
+ [32m✓[39m src/__tests__/fetch-reconcile.test.ts [2m([22m[2m4 tests[22m[2m)[22m[90m 11[2mms[22m[39m
+ [32m✓[39m src/__tests__/collab-panel.test.tsx [2m([22m[2m8 tests[22m[2m)[22m[33m 441[2mms[22m[39m
+ [32m✓[39m src/__tests__/flowpanel-role-lock.test.tsx [2m([22m[2m18 tests[22m[2m)[22m[33m 853[2mms[22m[39m
+   [33m[2m✓[22m[39m FlowPanel 角色板块任务执行中只读（v3.50.1）[2m > [22mrunning=true：角色行全部 readonly、滑块与重置按钮禁用 [33m352[2mms[22m[39m
+ [32m✓[39m src/__tests__/reconcile-panel.test.tsx [2m([22m[2m5 tests[22m[2m)[22m[33m 309[2mms[22m[39m
+ [32m✓[39m src/__tests__/store-selector.test.tsx [2m([22m[2m5 tests[22m[2m)[22m[90m 69[2mms[22m[39m
+ [32m✓[39m src/__tests__/facts-panel.test.tsx [2m([22m[2m11 tests[22m[2m)[22m[33m 716[2mms[22m[39m
+ [32m✓[39m src/__tests__/effort-slider.test.tsx [2m([22m[2m7 tests[22m[2m)[22m[33m 305[2mms[22m[39m
+ [32m✓[39m src/__tests__/llm-exchange.test.tsx [2m([22m[2m6 tests[22m[2m)[22m[90m 273[2mms[22m[39m
+ [32m✓[39m src/__tests__/skills-panel.test.tsx [2m([22m[2m5 tests[22m[2m)[22m[33m 729[2mms[22m[39m
+   [33m[2m✓[22m[39m 设置-技能页签[2m > [22m渲染名称/描述/来源徽标，切页签时拉取技能清单 [33m365[2mms[22m[39m
+ [32m✓[39m src/__tests__/session-perconv-state.test.tsx [2m([22m[2m3 tests[22m[2m)[22m[90m 142[2mms[22m[39m
+ [32m✓[39m src/__tests__/message-item.test.tsx [2m([22m[2m28 tests[22m[2m)[22m[90m 216[2mms[22m[39m
+ [32m✓[39m src/__tests__/working-hint.test.tsx [2m([22m[2m4 tests[22m[2m)[22m[90m 189[2mms[22m[39m
+ [32m✓[39m src/__tests__/at-menu-kbd.test.tsx [2m([22m[2m4 tests[22m[2m)[22m[90m 259[2mms[22m[39m
+
+[2m Test Files [22m [1m[32m30 passed[39m[22m[90m (30)[39m
+[2m      Tests [22m [1m[32m275 passed[39m[22m[90m (275)[39m
+[2m   Start at [22m 21:03:14
+[2m   Duration [22m 11.64s[2m (transform 2.39s, setup 0ms, collect 26.93s, tests 4.81s, environment 89.03s, prepare 11.24s)[22m
+

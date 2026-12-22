@@ -1,0 +1,16 @@
+{
+  "file": "f08_electron.d.ts",
+  "language": "typescript",
+  "symbols": [
+    {
+      "name": "ElectronAPI",
+      "kind": "interface",
+      "start_line": 3
+    },
+    {
+      "name": "Window",
+      "kind": "interface",
+      "start_line": 17
+    }
+  ]
+}

@@ -1,0 +1,11 @@
+{
+  "file": "f09_components_ReviewCard.tsx",
+  "language": "typescript",
+  "symbols": [
+    {
+      "name": "ReviewCard",
+      "kind": "function",
+      "start_line": 4
+    }
+  ]
+}

@@ -1,0 +1,46 @@
+{
+  "file": "f15_memory_files.py",
+  "language": "python",
+  "symbols": [
+    {
+      "name": "_default_global_memory_path",
+      "kind": "function",
+      "start_line": 20
+    },
+    {
+      "name": "_default_project_memory_path",
+      "kind": "function",
+      "start_line": 26
+    },
+    {
+      "name": "resolve_global_memory_path",
+      "kind": "function",
+      "start_line": 31
+    },
+    {
+      "name": "resolve_project_memory_path",
+      "kind": "function",
+      "start_line": 44
+    },
+    {
+      "name": "load_memory_file",
+      "kind": "function",
+      "start_line": 58
+    },
+    {
+      "name": "save_memory_file",
+      "kind": "function",
+      "start_line": 79
+    },
+    {
+      "name": "ensure_project_memory_template",
+      "kind": "function",
+      "start_line": 114
+    },
+    {
+      "name": "append_memory_file",
+      "kind": "function",
+      "start_line": 125
+    }
+  ]
+}

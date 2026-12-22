@@ -1,0 +1,31 @@
+{
+  "file": "basic.js",
+  "language": "javascript",
+  "symbols": [
+    {
+      "name": "greet",
+      "kind": "function",
+      "start_line": 2
+    },
+    {
+      "name": "Counter",
+      "kind": "class",
+      "start_line": 6
+    },
+    {
+      "name": "constructor",
+      "kind": "method",
+      "start_line": 7
+    },
+    {
+      "name": "increment",
+      "kind": "method",
+      "start_line": 11
+    },
+    {
+      "name": "double",
+      "kind": "function",
+      "start_line": 17
+    }
+  ]
+}

@@ -1,0 +1,11 @@
+{
+  "file": "f18___tests___conversation-title-store.test.ts",
+  "language": "typescript",
+  "symbols": [
+    {
+      "name": "mkConv",
+      "kind": "function",
+      "start_line": 6
+    }
+  ]
+}

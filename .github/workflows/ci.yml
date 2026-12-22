@@ -1,0 +1,68 @@
+# 差距 2（评审记录 02 §四）：CI 自动化——提交即验证：后端 pytest + 前端 vitest + tsc + vite build。
+# 通过数由 CI 产物生成（下方 pytest 输出解析为 summary），废除文档手写数字。
+name: CI
+
+on:
+  push:
+    branches: [master, main]
+  pull_request:
+
+jobs:
+  backend:
+    name: backend (pytest)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+
+      - name: Install backend deps
+        run: pip install -r backend/requirements-dev.txt
+
+      - name: Event type sync check (C18)
+        run: python scripts/check_event_types.py
+
+      - name: API key leak check (C16)
+        run: python scripts/check_key_leak.py
+
+      - name: Run pytest (exclude live e2e)
+        id: pytest
+        run: |
+          set -o pipefail
+          python -m pytest tests/ --ignore=tests/live -q | tee pytest.out
+          # 通过数自动记录（从 pytest 产物解析，废除手写数字）
+          echo "result=$(tail -1 pytest.out)" >> "$GITHUB_OUTPUT"
+
+      - name: Post pytest summary
+        run: |
+          echo "## 后端 pytest" >> "$GITHUB_STEP_SUMMARY"
+          echo '```' >> "$GITHUB_STEP_SUMMARY"
+          cat pytest.out >> "$GITHUB_STEP_SUMMARY"
+          echo '```' >> "$GITHUB_STEP_SUMMARY"
+          echo "### 通过数（自动生成）" >> "$GITHUB_STEP_SUMMARY"
+          echo "${{ steps.pytest.outputs.result }}" >> "$GITHUB_STEP_SUMMARY"
+
+  frontend:
+    name: frontend (vitest + tsc + vite build)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+          cache: npm
+
+      - name: Install frontend deps
+        run: npm ci
+
+      - name: vitest 冒烟（前端纯逻辑）
+        run: npm test
+
+      - name: tsc -b
+        run: npx tsc -b
+
+      - name: vite build
+        run: npx vite build

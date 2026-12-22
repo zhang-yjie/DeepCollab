@@ -1,0 +1,26 @@
+{
+  "file": "f12_store_tests.ts",
+  "language": "typescript",
+  "symbols": [
+    {
+      "name": "TestRow",
+      "kind": "interface",
+      "start_line": 7
+    },
+    {
+      "name": "TestsState",
+      "kind": "interface",
+      "start_line": 14
+    },
+    {
+      "name": "testResultToStore",
+      "kind": "function",
+      "start_line": 20
+    },
+    {
+      "name": "useTests",
+      "kind": "function",
+      "start_line": 47
+    }
+  ]
+}

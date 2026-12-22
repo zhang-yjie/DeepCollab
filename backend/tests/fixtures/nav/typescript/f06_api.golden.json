@@ -1,0 +1,11 @@
+{
+  "file": "f06_api.ts",
+  "language": "typescript",
+  "symbols": [
+    {
+      "name": "apiFetch",
+      "kind": "function",
+      "start_line": 9
+    }
+  ]
+}

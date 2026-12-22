@@ -1,0 +1,16 @@
+{
+  "file": "generics.go",
+  "language": "go",
+  "symbols": [
+    {
+      "name": "Map",
+      "kind": "function",
+      "start_line": 3
+    },
+    {
+      "name": "Pair",
+      "kind": "struct",
+      "start_line": 11
+    }
+  ]
+}

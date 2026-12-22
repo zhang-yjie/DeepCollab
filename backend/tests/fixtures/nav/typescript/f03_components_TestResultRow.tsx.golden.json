@@ -1,0 +1,11 @@
+{
+  "file": "f03_components_TestResultRow.tsx",
+  "language": "typescript",
+  "symbols": [
+    {
+      "name": "TestResultRow",
+      "kind": "function",
+      "start_line": 4
+    }
+  ]
+}

@@ -1,0 +1,21 @@
+{
+  "file": "f01_orchestration_confirms.py",
+  "language": "python",
+  "symbols": [
+    {
+      "name": "register_confirm_handler",
+      "kind": "function",
+      "start_line": 21
+    },
+    {
+      "name": "get_confirm_handler",
+      "kind": "function",
+      "start_line": 26
+    },
+    {
+      "name": "registered_confirm_kinds",
+      "kind": "function",
+      "start_line": 34
+    }
+  ]
+}

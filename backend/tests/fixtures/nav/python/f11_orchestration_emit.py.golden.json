@@ -1,0 +1,11 @@
+{
+  "file": "f11_orchestration_emit.py",
+  "language": "python",
+  "symbols": [
+    {
+      "name": "emit",
+      "kind": "function",
+      "start_line": 30
+    }
+  ]
+}

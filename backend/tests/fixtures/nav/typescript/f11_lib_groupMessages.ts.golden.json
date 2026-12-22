@@ -1,0 +1,21 @@
+{
+  "file": "f11_lib_groupMessages.ts",
+  "language": "typescript",
+  "symbols": [
+    {
+      "name": "MessageGroup",
+      "kind": "interface",
+      "start_line": 7
+    },
+    {
+      "name": "groupMessages",
+      "kind": "function",
+      "start_line": 21
+    },
+    {
+      "name": "flush",
+      "kind": "function",
+      "start_line": 26
+    }
+  ]
+}

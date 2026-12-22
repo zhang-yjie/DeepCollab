@@ -1,0 +1,31 @@
+{
+  "file": "struct_iface.go",
+  "language": "go",
+  "symbols": [
+    {
+      "name": "KVStore",
+      "kind": "interface",
+      "start_line": 3
+    },
+    {
+      "name": "memoryStore",
+      "kind": "struct",
+      "start_line": 8
+    },
+    {
+      "name": "NewMemoryStore",
+      "kind": "function",
+      "start_line": 12
+    },
+    {
+      "name": "Get",
+      "kind": "method",
+      "start_line": 16
+    },
+    {
+      "name": "Set",
+      "kind": "method",
+      "start_line": 21
+    }
+  ]
+}

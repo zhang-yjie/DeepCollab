@@ -1,0 +1,12 @@
+{
+  "id": "experience-summary",
+  "name": "经验总结",
+  "version": "1.1",
+  "description": "用户显式触发：读当前会话，提炼可复用经验，讨论定稿后写入经验包",
+  "initial": "work",
+  "states": {
+    "work": {"allowed_transitions": [{"to": "review"}, {"to": "done"}]},
+    "review": {"allowed_transitions": [{"to": "work"}, {"to": "done"}]},
+    "done": {"final": true}
+  }
+}

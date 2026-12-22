@@ -1,0 +1,11 @@
+{
+  "file": "f07_components_RoleBadge.tsx",
+  "language": "typescript",
+  "symbols": [
+    {
+      "name": "RoleBadge",
+      "kind": "function",
+      "start_line": 5
+    }
+  ]
+}

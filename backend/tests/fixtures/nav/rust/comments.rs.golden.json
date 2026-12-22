@@ -1,0 +1,16 @@
+{
+  "file": "comments.rs",
+  "language": "rust",
+  "symbols": [
+    {
+      "name": "trim",
+      "kind": "function",
+      "start_line": 4
+    },
+    {
+      "name": "contains_brace",
+      "kind": "function",
+      "start_line": 13
+    }
+  ]
+}

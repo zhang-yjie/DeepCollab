@@ -1,0 +1,31 @@
+{
+  "file": "nested.js",
+  "language": "javascript",
+  "symbols": [
+    {
+      "name": "outer",
+      "kind": "function",
+      "start_line": 2
+    },
+    {
+      "name": "inner",
+      "kind": "function",
+      "start_line": 3
+    },
+    {
+      "name": "Wrapper",
+      "kind": "class",
+      "start_line": 9
+    },
+    {
+      "name": "build",
+      "kind": "method",
+      "start_line": 10
+    },
+    {
+      "name": "helper",
+      "kind": "function",
+      "start_line": 11
+    }
+  ]
+}

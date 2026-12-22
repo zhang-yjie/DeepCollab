@@ -1,0 +1,16 @@
+{
+  "file": "f04_hooks_useWs.ts",
+  "language": "typescript",
+  "symbols": [
+    {
+      "name": "UseWsResult",
+      "kind": "interface",
+      "start_line": 10
+    },
+    {
+      "name": "useWs",
+      "kind": "function",
+      "start_line": 15
+    }
+  ]
+}

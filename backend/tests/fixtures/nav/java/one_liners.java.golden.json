@@ -1,0 +1,26 @@
+{
+  "file": "one_liners.java",
+  "language": "java",
+  "symbols": [
+    {
+      "name": "Tiny",
+      "kind": "class",
+      "start_line": 3
+    },
+    {
+      "name": "noop",
+      "kind": "method",
+      "start_line": 4
+    },
+    {
+      "name": "square",
+      "kind": "method",
+      "start_line": 6
+    },
+    {
+      "name": "isZero",
+      "kind": "method",
+      "start_line": 8
+    }
+  ]
+}

@@ -1,0 +1,31 @@
+{
+  "file": "one_liners.js",
+  "language": "javascript",
+  "symbols": [
+    {
+      "name": "noop",
+      "kind": "function",
+      "start_line": 2
+    },
+    {
+      "name": "add",
+      "kind": "function",
+      "start_line": 3
+    },
+    {
+      "name": "Empty",
+      "kind": "class",
+      "start_line": 4
+    },
+    {
+      "name": "Single",
+      "kind": "class",
+      "start_line": 5
+    },
+    {
+      "name": "getValue",
+      "kind": "method",
+      "start_line": 6
+    }
+  ]
+}

@@ -1,0 +1,31 @@
+{
+  "file": "arrow_vars.js",
+  "language": "javascript",
+  "symbols": [
+    {
+      "name": "inc",
+      "kind": "function",
+      "start_line": 2
+    },
+    {
+      "name": "noop",
+      "kind": "function",
+      "start_line": 3
+    },
+    {
+      "name": "pick",
+      "kind": "function",
+      "start_line": 4
+    },
+    {
+      "name": "counter",
+      "kind": "function",
+      "start_line": 5
+    },
+    {
+      "name": "use",
+      "kind": "function",
+      "start_line": 7
+    }
+  ]
+}
