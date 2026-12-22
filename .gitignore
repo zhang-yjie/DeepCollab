@@ -51,3 +51,4 @@ scripts/.portable/
 /_cfg_api.json
 /_run_ckpt_tests.bat
 /_*
+*pytest_out.txt

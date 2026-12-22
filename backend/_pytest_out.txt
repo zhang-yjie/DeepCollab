@@ -1,4 +1,0 @@
-[31mERROR: file or directory not found: tests/test_protocol_auto_retry.py
-[0m
-
-[33m[33mno tests ran[0m[33m in 0.00s[0m[0m
