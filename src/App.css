@@ -395,6 +395,7 @@ select { cursor: pointer; }
   flex: none;                                             
 }
                                             
+.msg-user .msg-content p { white-space: pre-wrap; }
 .msg-system .msg-copy { margin-top: 6px; }
                                                  
                                           
