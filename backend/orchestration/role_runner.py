@@ -240,6 +240,22 @@ _PURE_THINKING_RETRY_PROMPT_NOTOOLS = (
 _PURE_THINKING_RETRY_LIMIT = 6
 
 
+_EMPTY_RESPONSE_RETRY_PROMPT = (
+    "【系统提示】你上一轮的回复是空的：既没有正文，也没有工具调用"
+    "（上游流式响应异常，该轮未执行任何动作）。请立刻重新输出本轮内容："
+    "要么直接给出正文，要么通过结构化 tool_calls 调用工具，不要输出空回复。"
+)
+_EMPTY_RESPONSE_RETRY_PROMPT_NOTOOLS = (
+    "【系统提示】你上一轮的回复是空的：既没有正文，也没有工具调用。"
+    "请直接输出正文结论，不要再输出空回复。"
+)
+_EMPTY_RESPONSE_RETRY_LIMIT = 2
+_EMPTY_RESPONSE_NOTE = (
+    f"（模型本轮返回空响应（无正文、无工具调用）；已自动重试 {_EMPTY_RESPONSE_RETRY_LIMIT} 次仍未恢复。"
+    "请重发消息或补充说明后重试。）"
+)
+
+
 def _pure_thinking_retry_delays(config: dict | None = None) -> list[float]:
     """纯思考泄漏重试的等待序列（长度 = _PURE_THINKING_RETRY_LIMIT）
 
@@ -1474,6 +1490,7 @@ async def run_role_turn(
     full_response = ""
     reasoning_total = ""  
     last_round_reasoning = ""  
+    last_truncated = False
     tool_results: list[dict] = []
     anchor_records: list[dict] = []
     usage_data: dict | None = None
@@ -1581,7 +1598,7 @@ async def run_role_turn(
         override_sampling（v3.54）：非 None 时覆盖 temperature/top_p 等 sampling
         参数——关思考后 DeepSeek 这些参数重新生效（开思考时被忽略），需显式传值。
         """
-        nonlocal usage_data, reasoning_total, last_round_reasoning, _feedback_recorded, _last_finish_reason
+        nonlocal usage_data, reasoning_total, last_round_reasoning, last_truncated, _feedback_recorded, _last_finish_reason
         _rk0 = len(reasoning_total)  
         
         llm_cfg = (ctx.config or {}).get("llm", {}) or {}
@@ -1968,6 +1985,7 @@ async def run_role_turn(
             [tc.get("function", {}).get("name", "?") for tc in (tool_calls or [])],
             truncated,
         )
+        last_truncated = truncated
         
         last_round_reasoning = reasoning_total[_rk0:]
         
@@ -2015,6 +2033,27 @@ async def run_role_turn(
             if _delay > 0 and not await _retry_sleep(cancel_event, _delay):
                 logger.warning(
                     "run_role_turn: role=%s conv=%s 纯思考泄漏重试期间收到停止 → 中断重试",
+                    rc.role, conv_id,
+                )
+                break
+            text_i, tcs_i = await _stream_once(msgs, with_tools)
+            if (text_i or "").strip() or tcs_i:
+                break
+        return text_i, tcs_i
+
+    async def _retry_empty_response(msgs, with_tools) -> tuple[str, list]:
+        """空响应重试（工具轮/无工具轮共用）：最多 _EMPTY_RESPONSE_RETRY_LIMIT 次。
+
+        保持原思考档位重试（不关闭思考）；任一次拿到正文或 tool_calls 即返回该次结果；
+        收到停止信号则中断并按当前结果返回。
+        """
+        from backend.llm.client import _retry_sleep
+
+        text_i, tcs_i = "", []
+        for _delay in _pure_thinking_retry_delays(ctx.config)[:_EMPTY_RESPONSE_RETRY_LIMIT]:
+            if _delay > 0 and not await _retry_sleep(cancel_event, _delay):
+                logger.warning(
+                    "run_role_turn: role=%s conv=%s 空响应重试期间收到停止 → 中断重试",
                     rc.role, conv_id,
                 )
                 break
@@ -2450,6 +2489,24 @@ async def run_role_turn(
                         rc.role, conv_id, _PURE_THINKING_RETRY_LIMIT,
                     )
                     _write_round_text(_PURE_THINKING_LEAK_NOTE)
+            elif not (text or "").strip() and not last_truncated:
+                from backend.metrics import count_guard
+                count_guard("empty_response")
+                logger.warning(
+                    "run_role_turn: role=%s conv=%s 无工具轮空响应（无正文/无 reasoning）"
+                    "→ 注入提示重试 %d 次",
+                    rc.role, conv_id, _EMPTY_RESPONSE_RETRY_LIMIT,
+                )
+                current_msgs.append({"role": "system", "content": _EMPTY_RESPONSE_RETRY_PROMPT_NOTOOLS})
+                text, _ = await _retry_empty_response(current_msgs, [])
+                _write_round_text(text or "")
+                if not (text or "").strip():
+                    count_guard("empty_response_unresolved")
+                    logger.warning(
+                        "run_role_turn: role=%s conv=%s 无工具轮空响应重试 %d 次仍失败 → 明确提示收尾（不静默）",
+                        rc.role, conv_id, _EMPTY_RESPONSE_RETRY_LIMIT,
+                    )
+                    _write_round_text(_EMPTY_RESPONSE_NOTE)
 
             
             
@@ -2618,6 +2675,24 @@ async def run_role_turn(
                             rc.role, conv_id, _PURE_THINKING_RETRY_LIMIT,
                         )
                         text = _PURE_THINKING_LEAK_NOTE
+                elif not (text or "").strip() and not tool_calls and not last_truncated:
+                    from backend.metrics import count_guard
+                    count_guard("empty_response")
+                    logger.warning(
+                        "run_role_turn: role=%s conv=%s 空响应（无正文/无 reasoning/无工具）"
+                        "→ 注入提示重试 %d 次",
+                        rc.role, conv_id, _EMPTY_RESPONSE_RETRY_LIMIT,
+                    )
+                    current_msgs.append({"role": "system", "content": _EMPTY_RESPONSE_RETRY_PROMPT})
+                    reasoning_heavy_rounds = 0
+                    text, tool_calls = await _retry_empty_response(current_msgs, tools)
+                    if not (text or "").strip() and not tool_calls:
+                        count_guard("empty_response_unresolved")
+                        logger.warning(
+                            "run_role_turn: role=%s conv=%s 空响应重试 %d 次仍失败 → 明确提示收尾（不静默）",
+                            rc.role, conv_id, _EMPTY_RESPONSE_RETRY_LIMIT,
+                        )
+                        text = _EMPTY_RESPONSE_NOTE
 
                 
                 

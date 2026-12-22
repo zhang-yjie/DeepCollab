@@ -1345,6 +1345,9 @@ class LLMManager:
         stream = None
         stream_error: str | None = None
         produced_body = False
+        reasoning_chars = 0
+        resp_status = ""
+        resp_incomplete = ""
         stream_retry = self._new_retry_window()
         while True:
             try:
@@ -1378,6 +1381,7 @@ class LLMManager:
                         if not reasoning_active:
                             reasoning_active = True
                             yield ("reasoning_start", None)
+                        reasoning_chars += len(delta)
                         yield ("reasoning", delta)
                     elif etype == "response.output_text.delta":
                         delta = getattr(event, "delta", "") or ""
@@ -1409,6 +1413,10 @@ class LLMManager:
                         resp = getattr(event, "response", None)
                         if resp is not None:
                             usage = _translate_responses_usage(getattr(resp, "usage", None))
+                            resp_status = str(_uget(resp, "status", "") or "")
+                            _inc = _uget(resp, "incomplete_details", None)
+                            if _inc is not None:
+                                resp_incomplete = str(_uget(_inc, "reason", "") or "")
                         break  
             except _stream_interrupt_types() as e:
                 allowed, delay = stream_retry.take()
@@ -1432,6 +1440,15 @@ class LLMManager:
 
         if reasoning_active:
             yield ("reasoning_end", None)
+
+        if not produced_body and not stream_error and not (
+                cancel_event is not None and cancel_event.is_set()):
+            logger.warning(
+                "llm stream empty content: model=%s format=responses status=%s incomplete=%s "
+                "text_len=%d tool_calls=%d reasoning_chars=%d usage=%s",
+                model, resp_status or "-", resp_incomplete or "-",
+                len(full_text or ""), len(tool_calls_acc), reasoning_chars, usage,
+            )
 
         if not emit_final:
             if usage:
@@ -1544,6 +1561,7 @@ class LLMManager:
         stream = None
         stream_error: str | None = None
         produced_body = False
+        reasoning_chars = 0
         stream_retry = self._new_retry_window()
         _chat_tools_kw: dict = {"tools": tools} if tools else {}
         while True:
@@ -1585,6 +1603,7 @@ class LLMManager:
                             if not reasoning_active:
                                 reasoning_active = True
                                 yield ("reasoning_start", None)
+                            reasoning_chars += len(rc)
                             yield ("reasoning", rc)
                         if delta.content:
                             if reasoning_active:
@@ -1653,6 +1672,13 @@ class LLMManager:
 
         if reasoning_active:
             yield ("reasoning_end", None)
+        if not produced_body and not stream_error and not cancelled:
+            logger.warning(
+                "llm stream empty content: model=%s format=%s finish=%s text_len=%d "
+                "tool_calls=%d reasoning_chars=%d usage=%s",
+                model, api_format, finish_reason, len(full_text or ""),
+                len(tool_calls_acc), reasoning_chars, usage,
+            )
         tool_calls = []
         for idx in sorted(tool_calls_acc.keys()):
             tc = tool_calls_acc[idx]
@@ -1860,6 +1886,7 @@ class LLMManager:
         stream = None
         stream_error: str | None = None
         produced_body = False
+        reasoning_chars = 0
         stream_retry = self._new_retry_window()
         while True:
             retry_msg: str | None = None
@@ -1925,6 +1952,7 @@ class LLMManager:
                                 if not reasoning_active:
                                     reasoning_active = True
                                     yield ("reasoning_start", None)
+                                    reasoning_chars += len(txt)
                                 yield ("reasoning", txt)
                         elif dtype == "text_delta":
                             txt = delta.get("text") or ""
@@ -1978,6 +2006,15 @@ class LLMManager:
 
         if reasoning_active:
             yield ("reasoning_end", None)
+
+        if not produced_body and not stream_error and not (
+                cancel_event is not None and cancel_event.is_set()):
+            logger.warning(
+                "llm stream empty content: model=%s format=anthropic stop_reason=%s "
+                "text_len=%d tool_calls=%d reasoning_chars=%d usage=%s",
+                model, stop_reason, len(full_text or ""), len(tool_calls_acc),
+                reasoning_chars, usage,
+            )
 
         if not emit_final:
             if usage:
