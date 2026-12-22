@@ -165,23 +165,20 @@ function notifyTurnEnd(kind: 'done' | 'abort' | 'error', convId?: string, detail
   lastNotifyAt = now
   const conv = sessionStore.get().conversations.find((c) => c.id === convId)
   const convName = String(conv?.title ?? '').trim()
-  const prefix = convName ? `${convName}：` : ''
+  const title = convName || 'Collab'
   if (kind === 'done') {
     const summary = tidyNotifyText(detail)
-    sendTurnNotify({ title: '任务完成', body: summary ? `${prefix}${summary}` : convName || '本轮任务已完成' })
+    sendTurnNotify({ title, body: summary || '本轮任务已完成' })
     return
   }
   if (kind === 'abort') {
     const isUser = abortReason === 'user'
     const reason = ABORT_REASON_TEXT[abortReason ?? ''] || abortReason || '未知原因'
-    sendTurnNotify({
-      title: isUser ? '任务已中止' : '任务异常中断',
-      body: `${prefix}${isUser ? reason : `中断原因：${reason}`}`,
-    })
+    sendTurnNotify({ title, body: isUser ? reason : `中断原因：${reason}` })
     return
   }
   const msg = tidyNotifyText(detail)
-  sendTurnNotify({ title: '任务出错', body: msg ? `${prefix}${msg}` : convName || '任务执行出错' })
+  sendTurnNotify({ title, body: msg || '任务执行出错' })
 }
 
                                                      

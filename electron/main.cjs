@@ -34,7 +34,7 @@ app.on('second-instance', () => {
 })
 
 nativeTheme.themeSource = 'dark'
-if (process.platform === 'win32') app.setAppUserModelId(process.execPath)
+if (process.platform === 'win32') app.setAppUserModelId('Collab')
 
 const DEV_URL = process.env.DEV_URL || 'http://localhost:5173'
                                                         
@@ -293,9 +293,9 @@ ipcMain.handle('notify-turn-end', (_e, payload) => {
     const w = mainWindow
     if (w && !w.isDestroyed() && w.isFocused()) return false
     const p = payload || {}
-    const title = String(p.title || 'Deep Collab').slice(0, 80)
+    const title = String(p.title || 'Collab').slice(0, 80)
     const body = String(p.body || '').slice(0, 200)
-    const notification = new Notification({ title, body })
+    const notification = new Notification({ title, body, timeoutType: 'never' })
     notification.on('click', () => {
       const target = mainWindow
       if (!target || target.isDestroyed()) return
