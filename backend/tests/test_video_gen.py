@@ -98,11 +98,11 @@ def record_spy(monkeypatch):
     return seen
 
 
-def _run_tool(cfg, conv_id=CONV, **kwargs):
+def _run_tool(cfg, conv_id=CONV, workspace="", **kwargs):
     if kwargs.pop("reset", True):
         reset_turn_state()
     return asyncio.run(VideoGenerateTool().execute(
-        __config__=cfg, __conv_id__=conv_id, __workspace__="", __memory__=None, **kwargs))
+        __config__=cfg, __conv_id__=conv_id, __workspace__=workspace, __memory__=None, **kwargs))
 
 
 def test_ensure_video_gen_defaults_fills_and_sanitizes():
@@ -206,6 +206,44 @@ def test_tool_submits_polls_and_saves(fake_http, tmp_uploads, record_spy):
     assert os.path.isfile(local) and os.path.getsize(local) > 0
     assert record_spy == [rel]
     assert r.data["task_id"] == "task-abc" and r.data["duration"] == 10
+
+
+def _stub_video_download(task_id="task-ws"):
+    _FakeAsyncClient.post_fn = lambda url, json_body, headers: _FakeResponse(200, {"id": task_id})
+    _FakeAsyncClient.get_fn = lambda url, headers=None: (
+        _FakeResponse(200, content=b"mp4-bytes", headers={"content-type": "video/mp4"})
+        if "cdn.example" in url
+        else _FakeResponse(200, {"task_status": "SUCCESS", "video_result": [{"url": "https://cdn.example/v.mp4"}]})
+    )
+
+
+def test_tool_saves_copy_to_workspace(fake_http, tmp_uploads, record_spy, tmp_path, monkeypatch):
+    import backend.core.temp_manifest as tm
+
+    monkeypatch.setattr(tm, "get_data_dir", lambda: str(tmp_path / "data"))
+    _stub_video_download()
+    ws = tmp_path / "ws"
+    ws.mkdir()
+    r = _run_tool(_cfg(), prompt="一只猫在窗台上", workspace=str(ws))
+    assert r.success, r.message
+    name = os.path.basename(r.data["path"])
+    saved = ws / "output" / "videos" / name
+    assert saved.is_file() and saved.read_bytes() == b"mp4-bytes"
+    assert r.data["workspace_path"] == str(saved)
+    assert "已另存到工作区" in r.message
+    assert str(saved) in tm.read_paths(CONV, kind=tm.KIND_DELIVERABLE)
+
+
+def test_tool_skips_workspace_copy_without_workspace(fake_http, tmp_uploads, record_spy, tmp_path):
+    _stub_video_download("task-nw")
+    r = _run_tool(_cfg(), prompt="一只猫")
+    assert r.success, r.message
+    assert r.data["workspace_path"] == ""
+    assert "已另存到工作区" not in r.message
+    missing = tmp_path / "no-such-ws"
+    r2 = _run_tool(_cfg(), prompt="一只猫", workspace=str(missing))
+    assert r2.success and r2.data["workspace_path"] == ""
+    assert not missing.exists()
 
 
 def test_tool_param_guardrails(fake_http, tmp_uploads):

@@ -45,6 +45,7 @@ _VIDEO_EXT_BY_CONTENT_TYPE = {
     "video/webm": "webm",
 }
 _VIDEO_EXT_BY_URL = ((".mp4", "mp4"), (".mov", "mov"), (".webm", "webm"))
+WORKSPACE_VIDEO_SUBDIR = os.path.join("output", "videos")
 
 
 def _validate_size(size: str) -> str:
@@ -145,6 +146,30 @@ def _ext_from(url: str, content_type: str) -> str:
     return "mp4"
 
 
+def _save_video_to_workspace(workspace: str, name: str, raw: bytes, conv_id: str) -> str:
+    ws = str(workspace or "").strip()
+    if not ws or not os.path.isdir(ws):
+        return ""
+    d = os.path.join(ws, WORKSPACE_VIDEO_SUBDIR)
+    path = os.path.join(d, name)
+    try:
+        os.makedirs(d, exist_ok=True)
+        with open(path, "wb") as f:
+            f.write(raw)
+    except Exception:
+        return ""
+    try:
+        from backend.core import temp_manifest
+
+        temp_manifest.record(
+            path, conv_id=conv_id, kind=temp_manifest.KIND_DELIVERABLE,
+            tool="video_generate", workspace=ws,
+        )
+    except Exception:
+        pass
+    return path
+
+
 class VideoGenerateTool(Tool):
     name = "video_generate"
     description = (
@@ -155,6 +180,7 @@ class VideoGenerateTool(Tool):
         "该接口为异步任务，通常需要 1-5 分钟；若返回仍在处理中的 task_id，"
         "把 task_id 作为参数再次调用本工具即可取回结果（不会重新生成、不重复计费）。"
         "返回落盘后的视频相对路径，视频会随本轮回复展示给用户。"
+        "会话设置了工作区时，视频另存一份到工作区的 output/videos/ 目录。"
     )
     parameters = {
         "type": "object",
@@ -297,14 +323,17 @@ class VideoGenerateTool(Tool):
 
         rel = f"uploads/{conv_id}/{name}"
         record_generated_video(rel)
+        ws_path = _save_video_to_workspace(kwargs.get("__workspace__") or "", name, raw, conv_id)
         meta = f"{dims}，{payload_target['duration']}s"
         if target["protocol"] == "zhipu":
             meta += f"，{target['fps']}fps"
+        ws_note = f"；已另存到工作区 {os.path.join(WORKSPACE_VIDEO_SUBDIR, name)}" if ws_path else ""
         return ToolResult(
             success=True,
-            message=f"视频已生成并落盘：{rel}（{meta}，模型 {target['model']}）",
+            message=f"视频已生成并落盘：{rel}（{meta}，模型 {target['model']}）{ws_note}",
             data={
                 "path": rel,
+                "workspace_path": ws_path,
                 "size": dims,
                 "duration": payload_target["duration"],
                 "fps": target["fps"],
