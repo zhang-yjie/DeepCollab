@@ -146,7 +146,7 @@ function bumpTaskBadge() {
   void api.setTaskBadge({ count: taskBadgeCount, icon: drawTaskBadge(taskBadgeCount) })
 }
 
-function sendTurnNotify(payload: { title: string; body: string }) {
+function sendTurnNotify(payload: { title: string; body: string; convId?: string }) {
   const api = window.electronAPI
   if (!api?.notifyTurnEnd) return
   void api.notifyTurnEnd(payload).then((shown) => {
@@ -168,17 +168,17 @@ function notifyTurnEnd(kind: 'done' | 'abort' | 'error', convId?: string, detail
   const title = convName || 'Collab'
   if (kind === 'done') {
     const summary = tidyNotifyText(detail)
-    sendTurnNotify({ title, body: summary || '本轮任务已完成' })
+    sendTurnNotify({ title, body: summary || '本轮任务已完成', convId })
     return
   }
   if (kind === 'abort') {
     const isUser = abortReason === 'user'
     const reason = ABORT_REASON_TEXT[abortReason ?? ''] || abortReason || '未知原因'
-    sendTurnNotify({ title, body: isUser ? reason : `中断原因：${reason}` })
+    sendTurnNotify({ title, body: isUser ? reason : `中断原因：${reason}`, convId })
     return
   }
   const msg = tidyNotifyText(detail)
-  sendTurnNotify({ title, body: msg || '任务执行出错' })
+  sendTurnNotify({ title, body: msg || '任务执行出错', convId })
 }
 
                                                      
@@ -247,6 +247,21 @@ export default function App() {
     if (!api?.onTaskBadgeReset) return
     return api.onTaskBadgeReset(() => {
       taskBadgeCount = 0
+    })
+  }, [])
+  useEffect(() => {
+    const api = window.electronAPI
+    if (!api?.onOpenConversation) return
+    return api.onOpenConversation((convId) => {
+      if (!convId) return
+      const exists = () => sessionStore.get().conversations.some((c) => c.id === convId)
+      if (exists()) {
+        switchConvRef.current(convId)
+        return
+      }
+      void fetchConversations().then(() => {
+        if (exists()) switchConvRef.current(convId)
+      })
     })
   }, [])
   // 视口上方消息块高度变化监测（图片/Markdown/折叠等异步高度变化的滚动补偿）
@@ -962,6 +977,8 @@ useWsEvent('steer_consumed', onEvent, status === 'open') // v3.26：补注册（
       })
     }
   }
+  const switchConvRef = useRef(switchConv)
+  switchConvRef.current = switchConv
 
                                                            
   const [optimizing, setOptimizing] = useState(false)

@@ -19,7 +19,8 @@ export interface ElectronAPI {
                                                                    
   logToFile: (msg: string) => Promise<void>
   setNativeTheme: (pref: string) => Promise<void>
-  notifyTurnEnd: (payload: { title: string; body: string }) => Promise<boolean>
+  notifyTurnEnd: (payload: { title: string; body: string; convId?: string }) => Promise<boolean>
+  onOpenConversation: (cb: (convId: string) => void) => () => void
   setTaskBadge: (payload: { count: number; icon: string }) => Promise<boolean>
   onTaskBadgeReset: (cb: () => void) => () => void
 }

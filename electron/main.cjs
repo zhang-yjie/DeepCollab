@@ -295,6 +295,7 @@ ipcMain.handle('notify-turn-end', (_e, payload) => {
     const p = payload || {}
     const title = String(p.title || 'Collab').slice(0, 80)
     const body = String(p.body || '').slice(0, 200)
+    const convId = typeof p.convId === 'string' ? p.convId : ''
     const notification = new Notification({ title, body, timeoutType: 'never' })
     notification.on('click', () => {
       const target = mainWindow
@@ -302,6 +303,9 @@ ipcMain.handle('notify-turn-end', (_e, payload) => {
       if (target.isMinimized()) target.restore()
       target.show()
       target.focus()
+      if (convId) {
+        try { target.webContents.send('open-conversation', convId) } catch { /* ignore */ }
+      }
     })
     lastTurnNotification = notification
     notification.show()
