@@ -12,12 +12,25 @@ import time
 import uuid
 from datetime import datetime, timezone
 
-from backend.config import get_data_dir
+from backend.config import get_data_dir, get_uploads_dir
 from backend.core.context import config_var
 from backend.core.injected_blocks import strip_injected_blocks
 
 
 logger = logging.getLogger(__name__)
+
+
+def _remove_conv_uploads(conv_id: str) -> bool:
+    if not conv_id or conv_id in (".", "..") or os.path.basename(conv_id) != conv_id:
+        return False
+    root = os.path.realpath(get_uploads_dir())
+    target = os.path.realpath(os.path.join(root, conv_id))
+    if os.path.dirname(target) != root or not os.path.isdir(target):
+        return False
+    import shutil
+
+    shutil.rmtree(target, ignore_errors=True)
+    return True
 
 
 def _norm_ws(path: str) -> str:
@@ -3141,11 +3154,13 @@ class MemoryManager:
         conv_mem_dir = os.path.join(self.memory_dir, conv_id)
         if os.path.isdir(conv_mem_dir):
             shutil.rmtree(conv_mem_dir, ignore_errors=True)
+        _remove_conv_uploads(conv_id)
 
     @_locked
     def clear_conversation_context(self, conv_id: str):
         """清空会话上下文（会话本身保留）：删除全部消息 + 重置压缩水位 + 清理
-        pipeline 运行状态与文档缓存。标题/场景/项目关系/记忆目录/流转 trace 保留。"""
+        pipeline 运行状态与文档缓存，并删除 uploads/{conv_id} 目录。
+        标题/场景/项目关系/记忆目录/流转 trace 保留。"""
         self.conn.execute("DELETE FROM messages WHERE conversation_id = ?", (conv_id,))
         
         self.conn.execute(
@@ -3159,6 +3174,7 @@ class MemoryManager:
             pass
         self.conn.commit()
         self.remove_doc_cache(conv_id)
+        _remove_conv_uploads(conv_id)
 
     @_locked
     def update_title(self, conv_id: str, title: str):
