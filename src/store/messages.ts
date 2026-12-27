@@ -80,6 +80,7 @@ export interface ChatMessage {
   draftRow?: boolean
   sendFailed?: boolean
   sentText?: string
+  interrupted?: boolean
   ts: number
 }
 
@@ -292,12 +293,13 @@ function adoptSegIndex(flow: FlowSeg[] | undefined, segId: string): number {
 export function restoreConversationMessages(
   convId: string,
   rows: Array<Record<string, unknown>>,
-  opts?: { adoptDraft?: boolean },
+  opts?: { adoptDraft?: boolean; abortReason?: string },
 ) {
   const existing = messagesStore.get().byConv[convId] ?? []
   const idSet = new Set(existing.map((m) => m.id))
   const fresh = toChatMessages(convId, rows, idSet, opts?.adoptDraft === true && !takeStreaming(convId, existing))
   writeConvMessages(convId, mergeLoadedMessages(convId, existing, fresh))
+  inferSendFailed(convId, opts?.abortReason)
   pinWindowToTail(convId)
 }
 /** 回拉最新页：未落库的合成行由 mergeLoadedMessages 按 clientId 认领后留在尾部，窗口回到最新。 */
@@ -337,6 +339,7 @@ function rowToChatMessage(convId: string, r: Record<string, unknown>): ChatMessa
     ts: Number(r.ts) || Date.now(),
     ...(r.client_msg_id ? { clientId: String(r.client_msg_id) } : {}),
     ...(msgType === 'draft' ? { draftRow: true } : {}),
+    ...(msgType === 'interrupted' ? { interrupted: true } : {}),
     ...(r.reasoning_content || r.thinking
       ? { thinking: String(r.reasoning_content ?? r.thinking ?? '') }
       : {}),
@@ -732,6 +735,31 @@ function emptyStreamingTail(list: ChatMessage[], from: number): number {
   return hi
 }
 
+/**
+ * 加载态推断失败：最后一条用户消息之后只有 interrupted 提示（该轮无正常产出）→ 标 sendFailed。
+ * abortReason 为 'user'（用户手动停止）同样可撤回——该轮可能连助手消息都没有（停止时尚未产出）。
+ */
+export function inferSendFailed(convId: string, abortReason?: string): void {
+  if (!convId) return
+  const byConv = messagesStore.get().byConv
+  const list = byConv[convId] ?? []
+  if (list.length === 0) return
+  let idx = -1
+  for (let i = list.length - 1; i >= 0; i--) {
+    if (list[i].role === 'user') {
+      idx = i
+      break
+    }
+  }
+  if (idx < 0 || list[idx].sendFailed) return
+  const after = list.slice(idx + 1)
+  if (after.some((m) => !m.interrupted && msgHasAssistantOutput(m))) return
+  if (!after.some((m) => m.interrupted) && abortReason !== 'user') return
+  messagesStore.set({
+    byConv: { ...byConv, [convId]: list.map((m, i) => (i === idx ? { ...m, sendFailed: true } : m)) },
+  })
+}
+
 /** 发送失败标记：给指定（缺省最后一条）用户消息标 failed，并清掉其后的空流式占位。 */
 export function markSendFailed(convId: string, clientMsgId?: string): void {
   if (!convId) return
@@ -764,13 +792,47 @@ export function clearSendFailed(convId: string): void {
   })
 }
 
-/** 撤回/重发：移除失败的用户消息及其后的空流式占位。 */
+/**
+ * 用户手动停止（abort_reason='user'）：把被中断那一轮的用户消息标失败（显示撤回/重发），
+ * 其后的助手消息标 interrupted（撤回时一并删除，与库里 msg_type='interrupted' 对齐）。
+ * 中断归属「最后一条流式消息」所在轮：待发条目立即发送时末尾已追加新用户消息，不能错标它。
+ */
+export function markStoppedTurn(convId: string): void {
+  if (!convId) return
+  const byConv = messagesStore.get().byConv
+  const list = byConv[convId] ?? []
+  if (list.length === 0) return
+  let sIdx = -1
+  for (let i = list.length - 1; i >= 0; i--) {
+    if (list[i].streaming) { sIdx = i; break }
+  }
+  let idx = -1
+  for (let i = (sIdx >= 0 ? sIdx : list.length) - 1; i >= 0; i--) {
+    if (list[i].role === 'user') { idx = i; break }
+  }
+  if (idx < 0) return
+  const hi = sIdx >= 0 ? sIdx : list.length - 1
+  if (list.slice(idx + 1).some((m) => !m.streaming && !m.interrupted && msgHasAssistantOutput(m))) return
+  messagesStore.set({
+    byConv: {
+      ...byConv,
+      [convId]: list.map((m, i) => {
+        if (i === idx) return { ...m, sendFailed: true }
+        if (i > idx && i <= hi && ASSISTANT_ROLES.has(m.role) && !m.card) return { ...m, interrupted: true }
+        return m
+      }),
+    },
+  })
+}
+
+/** 撤回/重发：移除失败的用户消息及其后的空流式占位与 interrupted 提示。 */
 export function removeFailedMessage(convId: string, msgId: string): void {
   const byConv = messagesStore.get().byConv
   const list = byConv[convId] ?? []
   const idx = list.findIndex((m) => m.id === msgId)
   if (idx < 0) return
-  const hi = emptyStreamingTail(list, idx + 1)
+  let hi = idx + 1
+  while (hi < list.length && (list[hi].interrupted || (list[hi].streaming && isEmptyStreamingBody(list[hi])))) hi++
   messagesStore.set({ byConv: { ...byConv, [convId]: [...list.slice(0, idx), ...list.slice(hi)] } })
 }
 

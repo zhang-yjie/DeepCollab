@@ -38,3 +38,24 @@ def test_delete_message_by_client_id_other_conv_untouched():
             assert len(m.get_messages("conv-b")) == 1
         finally:
             m.conn.close()
+
+
+def test_delete_message_by_client_id_removes_interrupted_notice():
+    """撤回/重发时，紧随用户消息的 interrupted 失败提示一并删除；正常回复不受影响。"""
+    with tempfile.TemporaryDirectory() as d:
+        m = MemoryManager(data_dir=d)
+        try:
+            conv = "conv-del-int"
+            m.ensure_conversation(conv)
+            m.add_message(conv, "user", "keep", client_msg_id="c-keep")
+            m.add_message(conv, "assistant", "正常回答", client_msg_id="m-keep")
+            m.add_message(conv, "user", "重发我", client_msg_id="c-drop")
+            m.add_message(conv, "assistant", "连接超时，请检查网络或 API 地址",
+                          msg_type="interrupted", client_msg_id="m-int")
+            assert len(m.get_messages(conv)) == 4
+
+            assert m.delete_message_by_client_id(conv, "c-drop") == 2
+            rows = m.get_messages(conv)
+            assert [r["content"] for r in rows] == ["keep", "正常回答"]
+        finally:
+            m.conn.close()

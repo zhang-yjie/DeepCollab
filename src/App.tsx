@@ -36,7 +36,7 @@ import {
 } from './store/pipeline'
 import { costStore, costEventToStore, applyBudgetSet, startTurnBudgetBase } from './store/cost'
 import { appendMessage, clearConversationMessages, convTurnCount, doneEventToStore, endThinkingSeg, finalizeStreamingForConfirm, firstLoadedId, getConvHasMore, isWindowAtTail, mergeAroundMessages, messagesStore, MSG_PAGE_SIZE, noticeEventToStore, panWindowNewer, panWindowOlder, pinWindowToTail, prependOlderMessages, restoreConversationMessages, rollbackBusyChat, setConvHasMore, startStreamingMessage, streamingEventToStore, switchConversation, toolEventToStore, toolProgressToStore, TURN_KEEP_LIMIT, useMessages, newLocalMsgId, numericMsgId } from './store/messages'
-import { finalizeFailedTurn, markSendFailed, removeFailedMessage } from './store/messages'
+import { finalizeFailedTurn, markSendFailed, markStoppedTurn, removeFailedMessage } from './store/messages'
 import type { ChatMessage } from './store/messages'
 import { subtaskEventToStore, ROLE_COLOR, ROLE_LABEL, type SubtaskItem } from './store/subtasks'
 import { AT_ROLES, resolveAtRole } from './lib/atRole'
@@ -432,6 +432,7 @@ export default function App() {
       case 'pipeline_abort':
         newerStallRef.current.delete(ev.conversation_id ?? '')
         notifyTurnEnd('abort', ev.conversation_id, undefined, ev.abort_reason)
+        if (ev.abort_reason === 'user') markStoppedTurn(ev.conversation_id ?? '')
         finalizeStreamingForConfirm(ev.conversation_id ?? '')
         if (!foreign) {
           pipelineStore.set({ running: false })
@@ -1283,6 +1284,7 @@ useWsEvent('steer_consumed', onEvent, status === 'open') // v3.26：补注册（
   const applyConvDetail = (convId: string, detail: ConversationDetail) => {
     restoreConversationMessages(convId, detail.messages ?? [], {
       adoptDraft: !detail.turn_done && !detail.abort_reason && !detail.gate && detail.turn_running === true,
+      abortReason: detail.abort_reason,
     })
     if (detail.turn_done || detail.abort_reason) {
       finalizeStreamingForConfirm(convId)

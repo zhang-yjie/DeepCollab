@@ -1559,7 +1559,7 @@ class MemoryManager:
 
     @_locked
     def delete_message_by_client_id(self, conv_id: str, client_msg_id: str) -> int:
-        """按 client_msg_id 删除单条消息（发送失败撤回/重发用），返回删除条数。"""
+        """按 client_msg_id 删除单条消息（发送失败撤回/重发用），连带紧随其后的 interrupted 失败提示。"""
         cid = str(client_msg_id or "").strip()
         if not conv_id or not cid:
             return 0
@@ -1570,6 +1570,12 @@ class MemoryManager:
         if not rows:
             return 0
         ids = [r[0] for r in rows]
+        nxt = self.conn.execute(
+            "SELECT id, role, msg_type FROM messages WHERE conversation_id = ? AND id > ? ORDER BY id ASC LIMIT 1",
+            (conv_id, max(ids)),
+        ).fetchone()
+        if nxt and nxt[1] == "assistant" and nxt[2] == "interrupted":
+            ids.append(nxt[0])
         ph = ",".join("?" for _ in ids)
         self.conn.execute(f"DELETE FROM messages WHERE id IN ({ph})", ids)
         try:
