@@ -1156,6 +1156,8 @@ def start_stop_listener(websocket, conv_id: str, cancel_event: asyncio.Event,
 
 def _classify_llm_error(e: Exception, role: str) -> str | None:
     """单异常归类：命中已知类别返回中文提示，未命中返回 None（调用方回退原文）。"""
+    from backend.llm.client import is_timeout_error
+
     m = str(e).lower()
     if "missing credentials" in m or "no api key" in m:
         return f"「{role}」未配置 API Key，请在「设置 → 供应商」为对应供应商配置后重试"
@@ -1163,7 +1165,9 @@ def _classify_llm_error(e: Exception, role: str) -> str | None:
         return f"「{role}」API Key 无效或已过期，请到「设置 → 供应商」核对后重试"
     if any(k in m for k in ("404", "not found")):
         return "API 地址或模型名称不正确，请到「设置 → 供应商」核对 base_url / 模型名"
-    if any(k in m for k in ("timeout", "timed out")):
+    if is_timeout_error(e) or any(
+        k in m for k in ("timed out", "timeout was reached", "operation timed out")
+    ):
         return "连接超时，请检查网络或 API 地址"
     if any(k in m for k in ("429", "rate limit", "quota", "insufficient", "usage limit")):
         return "模型额度用尽或请求频率超限（429），请稍后重试、检查账户余额或更换模型"

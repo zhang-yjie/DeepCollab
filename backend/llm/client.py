@@ -195,6 +195,30 @@ def is_stream_interrupt(exc: BaseException) -> bool:
     return isinstance(exc, _stream_interrupt_types())
 
 
+def is_timeout_error(exc: BaseException) -> bool:
+    """超时类异常判定（传输层 TimeoutException 系 + openai APITimeoutError + 内置 TimeoutError）。
+
+    只按异常类型判定，不做裸 "timeout" 子串匹配：TypeError「Invalid timeout: ...」
+    这类参数错误的消息里也带 timeout，按字符串会被误报成网络超时。
+    """
+    if isinstance(exc, TimeoutError):
+        return True
+    try:
+        if isinstance(exc, _oa().APITimeoutError):
+            return True
+    except Exception:
+        pass
+    for name in ("httpx", "httpx2", "httpcore", "httpcore2"):
+        try:
+            mod = importlib.import_module(name)
+        except Exception:
+            continue
+        t = getattr(mod, "TimeoutException", None)
+        if isinstance(t, type) and isinstance(exc, t):
+            return True
+    return False
+
+
 _STREAM_ERROR_RETRY_HINTS = (
     "rate_limit", "rate limit", "too many requests", "too many concurrent streams",
     "overloaded", "overload", "internal_error", "server_error", "api_error",
@@ -310,7 +334,35 @@ class _RetryWindow:
         return True, _retry_delay(self.attempt, remaining, self._base, self._cap)
 
 
-_CLIENT_TIMEOUT = httpx.Timeout(connect=10, read=120, write=30, pool=10)
+_TIMEOUT_KWARGS = dict(connect=10, read=120, write=30, pool=10)
+_HTTP_TIMEOUT = httpx.Timeout(**_TIMEOUT_KWARGS)
+
+
+def _sdk_timeout():
+    """按 openai SDK 实际用的传输层（2.x→httpx，3.x→httpx2）构造 Timeout。
+
+    3.x 的 AsyncOpenAI 会把 timeout 交给 httpx2 客户端，传 httpx.Timeout 会直接
+    TypeError: Invalid timeout（打包版「连接超时」误报的根因）。
+    """
+    try:
+        from openai import _base_client as _bc
+
+        mod = getattr(_bc, "httpx2", None) or getattr(_bc, "httpx", None)
+    except Exception:
+        mod = None
+    return (mod or httpx).Timeout(**_TIMEOUT_KWARGS)
+
+
+_SDK_TIMEOUT: Any = None
+
+
+def _client_timeout():
+    global _SDK_TIMEOUT
+    if _SDK_TIMEOUT is None:
+        _SDK_TIMEOUT = _sdk_timeout()
+    return _SDK_TIMEOUT
+
+
 CLIENT_USER_AGENT = "deep-collab/0.1.0"
 OPENCODE_SESSION_HEADER = "x-opencode-session"
 DEFAULT_OPENCODE_SESSION = "deep-collab"
@@ -361,7 +413,7 @@ def _make_client(api_key: str, base_url: str, http_client=None) -> "AsyncOpenAI"
         return _oa().AsyncOpenAI(
             api_key=api_key,
             base_url=base_url,
-            timeout=_CLIENT_TIMEOUT,
+            timeout=_client_timeout(),
             max_retries=1,
             default_headers=headers,
             http_client=http_client,
@@ -373,7 +425,7 @@ def _make_client(api_key: str, base_url: str, http_client=None) -> "AsyncOpenAI"
         client = _oa().AsyncOpenAI(
             api_key=api_key,
             base_url=base_url,
-            timeout=_CLIENT_TIMEOUT,
+            timeout=_client_timeout(),
             max_retries=1,
             default_headers=headers,
         )
@@ -389,7 +441,7 @@ def _make_http_client() -> httpx.AsyncClient:
     client = _HTTP_CLIENT_CACHE.get(loop)
     if client is None or client.is_closed:
         client = httpx.AsyncClient(
-            timeout=_CLIENT_TIMEOUT,
+            timeout=_HTTP_TIMEOUT,
             headers={"User-Agent": CLIENT_USER_AGENT},
         )
         _HTTP_CLIENT_CACHE[loop] = client
