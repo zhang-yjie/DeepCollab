@@ -10,6 +10,7 @@ from backend.core.context import (
     temp_scope_var,
     workspace_var,
 )
+from backend.core.hidden_dirs import hide_meta_dir
 
 TEMP_SUBDIR = os.path.join(".deepcollab", "temp")
 SNAPSHOT_DIR_NAME = "snapshot"
@@ -225,6 +226,7 @@ def begin_batch(tool: str = "", conv_id: str = "", workspace: str | None = None,
         return None
     try:
         os.makedirs(os.path.join(root, BATCH_SUBDIR), exist_ok=True)
+        hide_meta_dir(root)
     except OSError:
         return None
     batch_id = time.strftime("%Y%m%d-%H%M%S") + "-" + uuid.uuid4().hex[:4]

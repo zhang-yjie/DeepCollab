@@ -8,6 +8,7 @@ import time
 import uuid
 
 from backend.config import get_data_dir
+from backend.core.hidden_dirs import hide_meta_dir
 
 logger = logging.getLogger(__name__)
 
@@ -289,6 +290,7 @@ def turn_temp_dir(workspace, scope, turn_key) -> str:
     path = os.path.join(temp_output_dir(ws), sc, tk)
     try:
         os.makedirs(path, exist_ok=True)
+        hide_meta_dir(path)
         return path
     except Exception:
         return ""
@@ -357,6 +359,7 @@ def run_temp_dir(workspace, run_id, stage_id=None) -> str:
         path = os.path.join(path, sid)
     try:
         os.makedirs(path, exist_ok=True)
+        hide_meta_dir(path)
         return path
     except Exception:
         return ""

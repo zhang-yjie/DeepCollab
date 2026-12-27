@@ -13,6 +13,8 @@ v3.23（2026-08）：隐藏目录 .superguy → .deepcollab；旧路径文件仍
 import os
 from pathlib import Path
 
+from backend.core.hidden_dirs import hide_meta_dir
+
 
 _LEGACY_DIR = ".superguy"
 
@@ -83,6 +85,7 @@ def save_memory_file(path: str, content: str) -> bool:
     try:
         p = Path(path)
         p.parent.mkdir(parents=True, exist_ok=True)
+        hide_meta_dir(p.parent)
         p.write_text(content, encoding="utf-8")
         return True
     except Exception:
@@ -106,6 +109,7 @@ def ensure_memory_file(path: str) -> bool:
             if legacy.is_file():
                 return False
         p.parent.mkdir(parents=True, exist_ok=True)
+        hide_meta_dir(p.parent)
         p.write_text("", encoding="utf-8")
         return True
     except Exception:
