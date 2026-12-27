@@ -16,11 +16,12 @@
                                
                                                               
                                                       
-const { app, BrowserWindow, shell, ipcMain, dialog, session, desktopCapturer, screen, nativeImage, globalShortcut, nativeTheme, Notification } = require('electron')
+const { app, BrowserWindow, shell, ipcMain, dialog, session, desktopCapturer, screen, nativeImage, globalShortcut, nativeTheme, Notification, Menu } = require('electron')
 const fs = require('fs')
 const path = require('path')
 const { spawn } = require('child_process')
 const { fileURLToPath } = require('node:url')
+const { buildContextMenuTemplate } = require('./context-menu.cjs')
 
 if (!app.requestSingleInstanceLock()) {
   app.exit(0)
@@ -149,6 +150,17 @@ function createWindow() {
   win.webContents.setWindowOpenHandler(({ url }) => {
     void openExternalUrl(url)
     return { action: 'deny' }
+  })
+
+  win.webContents.on('context-menu', (_event, params) => {
+    const wc = win.webContents
+    const template = buildContextMenuTemplate(params, {
+      cut: () => wc.cut(),
+      copy: () => wc.copy(),
+      paste: () => wc.paste(),
+    })
+    if (!template) return
+    Menu.buildFromTemplate(template).popup({ window: win })
   })
 
   const isAppUrl = (target) => {
