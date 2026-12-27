@@ -53,3 +53,4 @@ scripts/.portable/
 /_*
 *pytest_out.txt
 .venv/
+.deepcollab/
