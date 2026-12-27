@@ -1629,13 +1629,14 @@ select { cursor: pointer; }
 .settings-backdrop { position: fixed; inset: 0; background: rgba(0, 0, 0, 0.55); z-index: 300; display: flex; justify-content: center; align-items: center; backdrop-filter: blur(4px); }
                                                                        
 .settings-panel {
-  width: 780px; max-width: 92vw; max-height: 88vh;
+  width: 780px; max-width: 92vw; height: 88vh; max-height: 88vh;
   background: var(--bg-main);
   border: 1px solid var(--border-strong); border-radius: 12px;
   display: flex; flex-direction: column;
   box-shadow: var(--shadow-pop); overflow: hidden;
   animation: modal-pop 0.18s ease;
 }
+.settings-panel:not(:has(.st-head)) { height: auto; }
 @keyframes modal-pop { from { opacity: 0; transform: scale(0.97) translateY(8px); } to { opacity: 1; transform: none; } }
                                                     
 .settings-load-error-box { padding: 48px 24px; display: flex; flex-direction: column; align-items: center; gap: 16px; }
@@ -1646,7 +1647,7 @@ select { cursor: pointer; }
   background: var(--bg-panel); color: var(--text); font-size: 13px; cursor: pointer;
 }
 .settings-load-error-actions button:hover { border-color: var(--brand); color: var(--brand); }
-.st-head { display: flex; align-items: center; justify-content: space-between; padding: 14px 18px; border-bottom: 1px solid var(--border); font-weight: 600; }
+.st-head { display: flex; align-items: center; justify-content: space-between; padding: 14px 18px; border-bottom: 1px solid var(--border); font-weight: 600; flex-shrink: 0; }
                                                      
 .settings-tabs {
   display: flex; gap: 0; padding: 0 24px; flex-shrink: 0;
@@ -2029,7 +2030,7 @@ select { cursor: pointer; }
   opacity: 0.55;
   cursor: not-allowed;
 }
-.st-foot { display: flex; gap: var(--sp-2); justify-content: flex-end; padding: 14px 18px; border-top: 1px solid var(--border); }
+.st-foot { display: flex; gap: var(--sp-2); justify-content: flex-end; padding: 14px 18px; border-top: 1px solid var(--border); flex-shrink: 0; }
 .st-status { font-size: 11px; color: var(--text-dim); align-self: center; }
 .st-status.st-saved { color: var(--ok); }
                                                      

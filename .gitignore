@@ -42,6 +42,9 @@ pytest.out
 # package_portable.py build output
 scripts/.portable/
 
+# docs (design docs, not tracked)
+docs/
+
 # Phase 9 live e2e sandbox (worker deliverables, never commit)
 .sandbox/
 
