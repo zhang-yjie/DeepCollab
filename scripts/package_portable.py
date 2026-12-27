@@ -42,7 +42,7 @@ PACKAGED_TOP = {".gitignore", "AGENTS.md", "assets", "backend", "dist",
                 "vite.config.ts", "vitest.config.ts"}
 EXCLUDE_TOP = {".git", ".reasonix", ".sandbox", ".trash", "checkpoints", "logs",
                "node_modules", "__pycache__", ".pytest_cache", ".tmp", "_repro",
-               ".deepcollab"}
+               ".deepcollab", ".venv"}
 JUNK_PREFIXES = ("_", "tmp_")
 JUNK_SUFFIXES = (".log",)
 JUNK_NAMES = {"pytest_out.txt", "vitest_out.txt", "tsc-out.txt", "vitest-out.txt"}
@@ -159,8 +159,18 @@ def step_electron():
 def _download(url, dest):
     print(f"    下载 {url}")
     req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"})
-    with urllib.request.urlopen(req, timeout=300) as resp, open(dest, "wb") as f:
+    tmp = dest + ".part"
+    with urllib.request.urlopen(req, timeout=300) as resp, open(tmp, "wb") as f:
         shutil.copyfileobj(resp, f)
+    os.replace(tmp, dest)
+
+
+def _zip_ok(path):
+    try:
+        with zipfile.ZipFile(path) as zf:
+            return zf.testzip() is None
+    except Exception:
+        return False
 
 
 def step_python():
@@ -171,7 +181,7 @@ def step_python():
     v = sys.version_info
     tag = f"{v.major}.{v.minor}.{v.micro}"
     embed_zip = os.path.join(cache, f"python-{tag}-embed-amd64.zip")
-    if not os.path.isfile(embed_zip):
+    if not _zip_ok(embed_zip):
         url = f"https://www.python.org/ftp/python/{tag}/python-{tag}-embed-amd64.zip"
         _download(url, embed_zip)
     with zipfile.ZipFile(embed_zip) as zf:
@@ -185,13 +195,14 @@ def step_python():
             f.write(zlib_line + ".\nLib\\site-packages\nimport site\n")
 
     venv_sp = os.path.join(ROOT, "backend", ".venv", "Lib", "site-packages")
-    if os.path.isdir(venv_sp):
-        print("    从 backend/.venv 拷贝 site-packages ...")
-        dst_sp = os.path.join(py_dst, "Lib", "site-packages")
-        shutil.copytree(venv_sp, dst_sp, ignore=shutil.ignore_patterns("__pycache__", "*.pyc"))
-    else:
-        print("    [warn] backend/.venv 不存在，便携 Python 无依赖；")
-        print("           请在目标机器运行 python/python.exe -m pip install -r backend/requirements.txt")
+    if not os.path.isdir(venv_sp):
+        print("[fail] backend/.venv 不存在，便携 Python 会缺全部运行时依赖，打出的包无法启动")
+        print("       python -m venv backend/.venv")
+        print("       backend/.venv/Scripts/python -m pip install -r backend/requirements.txt")
+        sys.exit(1)
+    print("    从 backend/.venv 拷贝 site-packages ...")
+    dst_sp = os.path.join(py_dst, "Lib", "site-packages")
+    shutil.copytree(venv_sp, dst_sp, ignore=shutil.ignore_patterns("__pycache__", "*.pyc"))
 
 
 def step_bat():
