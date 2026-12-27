@@ -78,6 +78,8 @@ export interface ChatMessage {
   turnKey?: string
   clientId?: string
   draftRow?: boolean
+  sendFailed?: boolean
+  sentText?: string
   ts: number
 }
 
@@ -713,6 +715,71 @@ export function rollbackBusyChat(convId: string, maxAgeMs = 10 * 60 * 1000): str
   messagesStore.set({ byConv: { ...byConv, [convId]: kept } })
   return removed
 }
+
+function msgHasAssistantOutput(m: ChatMessage): boolean {
+  if (!ASSISTANT_ROLES.has(m.role) || m.card) return false
+  return (
+    m.content.trim() !== ''
+    || (m.thinking ?? '').trim() !== ''
+    || (m.tools ?? []).length > 0
+    || (m.flow ?? []).some((s) => (s.text ?? '').trim() !== '')
+  )
+}
+
+function emptyStreamingTail(list: ChatMessage[], from: number): number {
+  let hi = from
+  while (hi < list.length && list[hi].streaming && isEmptyStreamingBody(list[hi])) hi++
+  return hi
+}
+
+/** 发送失败标记：给指定（缺省最后一条）用户消息标 failed，并清掉其后的空流式占位。 */
+export function markSendFailed(convId: string, clientMsgId?: string): void {
+  if (!convId) return
+  const byConv = messagesStore.get().byConv
+  const list = byConv[convId] ?? []
+  let idx = -1
+  if (clientMsgId) {
+    idx = list.findIndex((m) => m.role === 'user' && (m.id === clientMsgId || m.clientId === clientMsgId))
+  } else {
+    for (let i = list.length - 1; i >= 0; i--) {
+      if (list[i].role === 'user') { idx = i; break }
+    }
+  }
+  if (idx < 0) return
+  const userMsg = list[idx]
+  if (list.slice(idx + 1).some(msgHasAssistantOutput)) return
+  const hi = emptyStreamingTail(list, idx + 1)
+  const next = [...list.slice(0, idx), { ...userMsg, sendFailed: true }, ...list.slice(hi)]
+  messagesStore.set({ byConv: { ...byConv, [convId]: next } })
+}
+
+/** 该轮已有正常产出（或成功开始）→ 清掉失败标记。 */
+export function clearSendFailed(convId: string): void {
+  if (!convId) return
+  const byConv = messagesStore.get().byConv
+  const list = byConv[convId] ?? []
+  if (!list.some((m) => m.sendFailed)) return
+  messagesStore.set({
+    byConv: { ...byConv, [convId]: list.map((m) => (m.sendFailed ? { ...m, sendFailed: false } : m)) },
+  })
+}
+
+/** 撤回/重发：移除失败的用户消息及其后的空流式占位。 */
+export function removeFailedMessage(convId: string, msgId: string): void {
+  const byConv = messagesStore.get().byConv
+  const list = byConv[convId] ?? []
+  const idx = list.findIndex((m) => m.id === msgId)
+  if (idx < 0) return
+  const hi = emptyStreamingTail(list, idx + 1)
+  messagesStore.set({ byConv: { ...byConv, [convId]: [...list.slice(0, idx), ...list.slice(hi)] } })
+}
+
+/** 发送失败收尾：定稿/移除空流式占位后，给该轮最后一条用户消息标失败。 */
+export function finalizeFailedTurn(convId: string): void {
+  finalizeStreamingForConfirm(convId)
+  markSendFailed(convId)
+}
+
 function appendSystem(prefix: string, content: string, convId: string, kind?: string) {
   if (!content || !convId) return
   appendMessage(convId, {
@@ -811,6 +878,7 @@ function isRoleKey(r?: string): r is MsgRole {
    
 export function startStreamingMessage(convId: string, ev?: { seg_id?: string; role?: string }): string | undefined {
   if (!convId) return undefined
+  clearSendFailed(convId)
   flushReasoningBuffer()
   const byConv = messagesStore.get().byConv
   const existing = byConv[convId] ?? []
@@ -955,6 +1023,7 @@ function applyReasoningDelta(convId: string, delta: string, segId?: string) {
 export function streamingEventToStore(ev: { type: string; delta?: string; seg_id?: string; conversation_id?: string }) {
   const convId = (ev.conversation_id ?? '') || ''
   if (!convId) return
+  clearSendFailed(convId)
                                                             
                                                      
   if (ev.type === 'reasoning') {
@@ -1083,6 +1152,7 @@ export function doneEventToStore(ev: {
   const convId = (ev.conversation_id ?? '') || ''
   if (!convId) return
   toolLeakStopped.delete(convId)
+  clearSendFailed(convId)
   flushReasoningBuffer()
   const byConv = messagesStore.get().byConv
   const existing = byConv[convId] ?? []
@@ -1251,6 +1321,7 @@ export function toolEventToStore(ev: {
 }) {
   const convId = (ev.conversation_id ?? '') || ''
   if (!convId || ev.type !== 'tool_event') return
+  clearSendFailed(convId)
   flushReasoningBuffer()
   const existing = messagesStore.get().byConv[convId] ?? []
   let streamingMsg = takeStreaming(convId, existing)

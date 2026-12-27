@@ -148,12 +148,21 @@ describe('ws-manager 连接与指数退避', () => {
 })
 
 describe('ws-manager 重发队列（P2-3）', () => {
-  it('断线时指令类 4 种消息入队（chat/manual_fold/set_budget/stop）', () => {
-    send({ type: 'chat', content: 'x', conversation_id: 'c1' })
+  it('断线时指令类 3 种消息入队（manual_fold/set_budget/stop）', () => {
     send({ type: 'manual_fold', conversation_id: 'c1' })
     send({ type: 'set_budget', amount: 5, conversation_id: 'c1' })
     send({ type: 'stop', conversation_id: 'c1' })
-    expect(pendingQueueLength()).toBe(4)
+    expect(pendingQueueLength()).toBe(3)
+  })
+
+  it('chat 断线不入队（发送失败走界面「重发」手动补发，不后台自动重发）', () => {
+    send({ type: 'chat', content: 'x', conversation_id: 'c1' })
+    expect(pendingQueueLength()).toBe(0)
+  })
+
+  it('delete_message 断线可入队（撤回/重发删库可重放）', () => {
+    send({ type: 'delete_message', conversation_id: 'c1', client_msg_id: 'u-1' })
+    expect(pendingQueueLength()).toBe(1)
   })
 
   it('非指令类消息（token/ping 等）不入队', () => {
@@ -166,26 +175,26 @@ describe('ws-manager 重发队列（P2-3）', () => {
 
   it('队列上限 20：超限不积压（不丢已入队，拒绝新增）', () => {
     for (let i = 0; i < 25; i++) {
-      send({ type: 'chat', content: `m${i}`, conversation_id: 'c1' })
+      send({ type: 'manual_fold', conversation_id: 'c1' })
     }
     expect(pendingQueueLength()).toBe(20)
   })
 
   it('连接恢复（open）后按序补发队列，发送失败保留待下轮', async () => {
-    send({ type: 'chat', content: 'a', conversation_id: 'c1' })
-    send({ type: 'chat', content: 'b', conversation_id: 'c1' })
+    send({ type: 'stop', conversation_id: 'a' })
+    send({ type: 'manual_fold', conversation_id: 'b' })
     connect('ws://x')
     FakeWebSocket.instances[0]._open()
     expect(pendingQueueLength()).toBe(0)
     const sent = FakeWebSocket.instances[0].sent.map((s) => JSON.parse(s))
     expect(sent).toHaveLength(2)
-    expect(sent[0].content).toBe('a')
-    expect(sent[1].content).toBe('b')
+    expect(sent[0].conversation_id).toBe('a')
+    expect(sent[1].conversation_id).toBe('b')
   })
 
   it('补发时发送失败的消息保留在队列（下轮重连再试）', async () => {
-    send({ type: 'chat', content: 'a', conversation_id: 'c1' })
-    send({ type: 'chat', content: 'b', conversation_id: 'c1' })
+    send({ type: 'stop', conversation_id: 'a' })
+    send({ type: 'manual_fold', conversation_id: 'b' })
     connect('ws://x')
     FakeWebSocket.failNextSend = true
     FakeWebSocket.instances[0]._open()               

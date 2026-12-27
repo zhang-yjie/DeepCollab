@@ -1558,6 +1558,28 @@ class MemoryManager:
         return cursor.lastrowid
 
     @_locked
+    def delete_message_by_client_id(self, conv_id: str, client_msg_id: str) -> int:
+        """按 client_msg_id 删除单条消息（发送失败撤回/重发用），返回删除条数。"""
+        cid = str(client_msg_id or "").strip()
+        if not conv_id or not cid:
+            return 0
+        rows = self.conn.execute(
+            "SELECT id FROM messages WHERE conversation_id = ? AND client_msg_id = ?",
+            (conv_id, cid),
+        ).fetchall()
+        if not rows:
+            return 0
+        ids = [r[0] for r in rows]
+        ph = ",".join("?" for _ in ids)
+        self.conn.execute(f"DELETE FROM messages WHERE id IN ({ph})", ids)
+        try:
+            self.conn.execute(f"DELETE FROM message_fts WHERE rowid IN ({ph})", ids)
+        except Exception:
+            pass
+        self.conn.commit()
+        return len(ids)
+
+    @_locked
     def upsert_draft_message(self, conv_id: str, content: str, reasoning_content: str = "", speaker: str = "", client_msg_id: str = "") -> int | None:
         now = datetime.now(timezone.utc).isoformat()
         if content:

@@ -36,10 +36,13 @@ interface Props {
   m: ChatMessage
   merged?: boolean
   showCopy?: boolean
+  isLastUser?: boolean
   copiedId: string | null
   onCopy: (id: string, text: string) => void
   onOpenDrawer: (st: SubtaskItem) => void
   onStopTool?: (toolCallId: string) => void
+  onRetract?: (m: ChatMessage) => void
+  onResend?: (m: ChatMessage) => void
 }
 
                                                            
@@ -107,7 +110,7 @@ function toolBusyText(t: ToolCallItem, now: number): string {
   return `${base} · 最近输出 ${last} 前${p.lines > 0 ? ` · ${p.lines} 行` : ''}`
 }
 
-export function MessageItem({ m, merged, showCopy = true, copiedId, onCopy, onOpenDrawer, onStopTool }: Props) {
+export function MessageItem({ m, merged, showCopy = true, isLastUser, copiedId, onCopy, onOpenDrawer, onStopTool, onRetract, onResend }: Props) {
                                          
                                     
   const activeSegIds = useActiveThinkingSegIds()
@@ -259,6 +262,24 @@ export function MessageItem({ m, merged, showCopy = true, copiedId, onCopy, onOp
       </div>
       {                                               }
       {!isCard && <CopyButton m={m} copiedId={copiedId} onCopy={onCopy} showCopy={showCopy} />}
+      {!isCard && isLastUser && m.role === 'user' && m.sendFailed && (
+        <div className="msg-failed-actions">
+          <button
+            className="msg-failed-btn"
+            title="删除这条发送失败的消息，内容放回输入框"
+            onClick={() => onRetract?.(m)}
+          >
+            撤回
+          </button>
+          <button
+            className="msg-failed-btn"
+            title="删除这条消息并重新发送"
+            onClick={() => onResend?.(m)}
+          >
+            重发
+          </button>
+        </div>
+      )}
     </div>
   )
 }

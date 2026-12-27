@@ -295,7 +295,9 @@ export function getWsStatus(): WsStatus {
 // P2-3：可入队的消息类型（指令类；流式增量/纯查询无重发价值）
 // v3.36（2026-08-10 事故修复）：stop 入队——此前 stop 不在白名单，WS 半开/断线
 // 瞬间点停止 send 失败直接丢弃（后端收不到 → 前端永不复位）。
-const QUEUABLE_TYPES = new Set(['chat', 'manual_fold', 'experience_reshape', 'set_budget', 'stop', 'permission_response'])
+// 2026-12 发送失败需求：chat 不入队——断线时该条消息标「发送失败」，由用户点「重发」手动补发，
+// 避免界面显示失败、重连后台又自动替他发；delete_message 幂等，可入队重放。
+const QUEUABLE_TYPES = new Set(['manual_fold', 'experience_reshape', 'set_budget', 'stop', 'permission_response', 'delete_message'])
 
 /** 发送 JSON 消息到后端；连接未就绪返回 false（调用方提示）。
  *  P2-3：指令类消息在断线时入队待重发（重连后 flush），不再静默丢失。 */

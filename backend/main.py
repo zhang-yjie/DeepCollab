@@ -4808,6 +4808,24 @@ async def chat_fsm(websocket: WebSocket) -> None:
                         finally:
                             _lock.release()
                 continue
+            if mtype == "delete_message":
+                _del_conv = str(msg.get("conversation_id") or "")
+                _del_cid = str(msg.get("client_msg_id") or "").strip()
+                _del_n = 0
+                if _del_conv and _del_cid and memory is not None:
+                    try:
+                        _del_n = memory.delete_message_by_client_id(_del_conv, _del_cid)
+                        if _del_n:
+                            logger.info(
+                                "chat_fsm: delete_message conv=%s client_msg_id=%s 删除 %d 条",
+                                _del_conv, _del_cid, _del_n,
+                            )
+                    except Exception as _del_e:
+                        logger.warning(
+                            "chat_fsm: delete_message 失败 conv=%s client_msg_id=%s err=%s",
+                            _del_conv, _del_cid, _del_e,
+                        )
+                continue
             if mtype == "manual_fold":
                 
                 await _handle_manual_fold(websocket, msg)

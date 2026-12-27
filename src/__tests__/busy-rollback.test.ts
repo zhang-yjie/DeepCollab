@@ -93,7 +93,7 @@ describe('busy 拒绝回滚接线（App.tsx 源级断言）', () => {
     const block = m![0]
     expect(block).toContain("includes('会话有进行中任务')")
     expect(block).toContain('rollbackBusyChat(')
-    expect(block).toContain('finalizeStreamingForConfirm(')
+    expect(block).toContain('finalizeFailedTurn(')
   })
 
   it('sendChatContent 用户气泡带 optimistic 标记', () => {

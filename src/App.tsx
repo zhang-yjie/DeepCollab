@@ -36,6 +36,8 @@ import {
 } from './store/pipeline'
 import { costStore, costEventToStore, applyBudgetSet, startTurnBudgetBase } from './store/cost'
 import { appendMessage, clearConversationMessages, convTurnCount, doneEventToStore, endThinkingSeg, finalizeStreamingForConfirm, firstLoadedId, getConvHasMore, isWindowAtTail, mergeAroundMessages, messagesStore, MSG_PAGE_SIZE, noticeEventToStore, panWindowNewer, panWindowOlder, pinWindowToTail, prependOlderMessages, restoreConversationMessages, rollbackBusyChat, setConvHasMore, startStreamingMessage, streamingEventToStore, switchConversation, toolEventToStore, toolProgressToStore, TURN_KEEP_LIMIT, useMessages, newLocalMsgId, numericMsgId } from './store/messages'
+import { finalizeFailedTurn, markSendFailed, removeFailedMessage } from './store/messages'
+import type { ChatMessage } from './store/messages'
 import { subtaskEventToStore, ROLE_COLOR, ROLE_LABEL, type SubtaskItem } from './store/subtasks'
 import { AT_ROLES, resolveAtRole } from './lib/atRole'
 import { setViewportAtBottom } from './store/messages'
@@ -388,7 +390,7 @@ export default function App() {
               if (!inputRef.current.trim()) setInput(restored[restored.length - 1])
             }
           } else {
-            finalizeStreamingForConfirm(ev.conversation_id ?? '')
+            finalizeFailedTurn(ev.conversation_id ?? '')
           }
         }
         break
@@ -732,6 +734,7 @@ useWsEvent('steer_consumed', onEvent, status === 'open') // v3.26：补注册（
       clientId: clientMsgId,
       role: 'user',
       content: content.trim(),
+      sentText: sendText,
       ts: Date.now(),
       optimistic: true,
       images: opts?.images,
@@ -750,7 +753,7 @@ useWsEvent('steer_consumed', onEvent, status === 'open') // v3.26：补注册（
                                                    
     const activeRole = pipelineStore.get().activeRole ?? 'main'
     const effort = sessionStore.get().roleEfforts[activeRole] ?? 'none'
-    send({
+    const sent = send({
       type: 'chat',
       content: sendText,
       conversation_id: convId,
@@ -761,6 +764,7 @@ useWsEvent('steer_consumed', onEvent, status === 'open') // v3.26：补注册（
       reasoning_effort: effort,
       project_id: activeProjectId || undefined,
     })
+    if (sent === false) markSendFailed(convId, clientMsgId)
   }
   const submit = (content: string) => {
     if (!content.trim()) return
@@ -772,7 +776,7 @@ useWsEvent('steer_consumed', onEvent, status === 'open') // v3.26：补注册（
                                                          
                              
     if (status !== 'open') {
-      toast('连接已断开，消息已暂存，重连后自动发送', 'error')
+      toast('连接已断开，消息未发送，可在失败的消息上点「重发」', 'error')
     }
                                                 
     if (!activeConvId) {
@@ -1827,6 +1831,30 @@ useWsEvent('steer_consumed', onEvent, status === 'open') // v3.26：补注册（
 
                                                       
                                                                         
+  const onRetractMsg = (m: ChatMessage) => {
+    const convId = m.convId || activeConvId
+    if (!convId) return
+    send({ type: 'delete_message', conversation_id: convId, client_msg_id: m.clientId ?? m.id })
+    removeFailedMessage(convId, m.id)
+    setInput(m.sentText ?? m.content)
+    setPendingImages(m.images ?? [])
+    setPendingFiles((m.attachments ?? []).map((a) => ({ name: a.name, path: a.path })))
+  }
+
+  const onResendMsg = (m: ChatMessage) => {
+    const convId = m.convId || activeConvId
+    if (!convId) return
+    send({ type: 'delete_message', conversation_id: convId, client_msg_id: m.clientId ?? m.id })
+    removeFailedMessage(convId, m.id)
+    sendChatContent(m.content, {
+      convId,
+      sendContent: m.sentText ?? m.content,
+      images: m.images,
+      files: (m.attachments ?? []).map((a) => ({ path: a.path })),
+      role: pipelineStore.get().activeRole,
+    })
+  }
+
   const [folding, setFolding] = useState(false)
   const onManualFold = () => {
     if (status !== 'open' || folding) return
@@ -1920,6 +1948,13 @@ useWsEvent('steer_consumed', onEvent, status === 'open') // v3.26：补注册（
                                                         
   const messageGroups = useMemo(() => {
     return groupMessages(messages)
+  }, [messages])
+
+  const lastUserId = useMemo(() => {
+    for (let i = messages.length - 1; i >= 0; i--) {
+      if (messages[i].role === 'user') return messages[i].id
+    }
+    return ''
   }, [messages])
 
                                                            
@@ -2090,6 +2125,9 @@ useWsEvent('steer_consumed', onEvent, status === 'open') // v3.26：补注册（
                     onCopy={copyMsg}
                     onOpenDrawer={setDrawerTask}
                     onStopTool={onStopTool}
+                    lastUserId={lastUserId}
+                    onRetract={onRetractMsg}
+                    onResend={onResendMsg}
                   />
                 ))}
                 {showWorkingHint && (

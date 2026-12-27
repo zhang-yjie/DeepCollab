@@ -4,6 +4,7 @@
 import type { MessageGroup as Group } from '../lib/groupMessages'
 import type { SubtaskItem } from '../store/subtasks'
 import { MessageItem } from './MessageItem'
+import type { ChatMessage } from '../store/messages'
 
 interface Props {
   group: Group
@@ -13,9 +14,12 @@ interface Props {
   onCopy: (id: string, text: string) => void
   onOpenDrawer: (st: SubtaskItem) => void
   onStopTool?: (toolCallId: string) => void
+  lastUserId?: string
+  onRetract?: (m: ChatMessage) => void
+  onResend?: (m: ChatMessage) => void
 }
 
-export function MessageGroup({ group, groupIndex, copiedId, onCopy, onOpenDrawer, onStopTool }: Props) {
+export function MessageGroup({ group, groupIndex, copiedId, onCopy, onOpenDrawer, onStopTool, lastUserId, onRetract, onResend }: Props) {
   let lastCopyIdx = -1
   group.messages.forEach((m, i) => {
     if (!m.card) lastCopyIdx = i
@@ -36,10 +40,13 @@ export function MessageGroup({ group, groupIndex, copiedId, onCopy, onOpenDrawer
             m={m}
             merged={merged}
             showCopy={showCopy}
+            isLastUser={!!lastUserId && m.id === lastUserId}
             copiedId={copiedId}
             onCopy={onCopy}
             onOpenDrawer={onOpenDrawer}
             onStopTool={onStopTool}
+            onRetract={onRetract}
+            onResend={onResend}
           />
         )
       })}
