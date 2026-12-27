@@ -52,3 +52,4 @@ scripts/.portable/
 /_run_ckpt_tests.bat
 /_*
 *pytest_out.txt
+.venv/
