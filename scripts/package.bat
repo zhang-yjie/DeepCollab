@@ -19,12 +19,12 @@ if errorlevel 1 goto :fail
 
 echo.
 echo [3/3] Packaging portable zip (takes 2-4 min) ...
-python scripts/package_portable.py --out-dir "D:\soft\deepCollab"
+python scripts/package_portable.py
 if errorlevel 1 goto :fail
 
 echo.
 echo ============================================
-echo   DONE: D:\soft\deepCollab\DeepCollab-portable-win-x64.zip
+echo   DONE: scripts\.portable\DeepCollab-portable-win-x64.zip
 echo   Send this zip to users. Upgrade = extract-overwrite.
 echo ============================================
 echo.

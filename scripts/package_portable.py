@@ -17,7 +17,8 @@
 不包含任何用户数据与密钥。skills/ 技能包按 PACKAGED_SKILLS 白名单过滤：当前只
 随包分发 collaboration-workflow（其余技能仅存仓库供开发/测试，不进产品包）。
 
-用法: python scripts/package_portable.py [--skip-build] [--skip-zip] [--out-dir DIR]
+用法: python scripts/package_portable.py [--skip-build] [--skip-zip] [--out-dir DIR] [--keep-build]
+zip 生成成功后自动删除 .portable 下所有 build-* 中间目录（--keep-build 可保留，便于排错）。
 """
 import argparse
 import json
@@ -292,6 +293,7 @@ def main():
     ap.add_argument("--skip-build", action="store_true")
     ap.add_argument("--skip-zip", action="store_true")
     ap.add_argument("--out-dir", default=None)
+    ap.add_argument("--keep-build", action="store_true")
     args = ap.parse_args()
     if args.out_dir:
         ZIP_DIR = os.path.abspath(args.out_dir)
@@ -305,6 +307,19 @@ def main():
     step_bat()
     if not args.skip_zip:
         step_zip()
+        if args.keep_build:
+            print(f"    保留打包目录 {BUILD_DIR}（--keep-build）")
+        else:
+            cleanup_builds()
+
+
+def cleanup_builds():
+    """删除 OUT_DIR 下所有 build-* 中间目录（含本次与历史遗留）。"""
+    for name in sorted(os.listdir(OUT_DIR)):
+        path = os.path.join(OUT_DIR, name)
+        if name.startswith("build-") and os.path.isdir(path):
+            _rmtree_force(path)
+            print(f"    已清理打包目录 {path}")
 
 
 if __name__ == "__main__":
