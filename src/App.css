@@ -320,29 +320,29 @@ select { cursor: pointer; }
 .msg-copy.copied { color: var(--ok); opacity: 1; }
                                
 .msg-user .msg-copy { align-self: flex-end; }
-.msg-failed-actions {
+.msg-actions {
   flex: none;
   align-self: flex-end;
   display: inline-flex;
   align-items: center;
-  gap: 6px;
+  gap: 4px;
 }
-.msg-failed-btn {
-  padding: 2px 10px;
-  font-size: 12px;
-  line-height: 1.6;
-  font-family: inherit;
-  color: var(--err);
-  background: transparent;
-  border: 1px solid color-mix(in srgb, var(--err) 45%, transparent);
-  border-radius: 6px;
+.msg-actions .msg-copy { align-self: center; }
+.msg-act {
+  flex: none;
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 26px; height: 26px; padding: 0;
+  border: 1px solid transparent; border-radius: 6px;
+  background: transparent; color: var(--err);
+  opacity: 0.85;
   cursor: pointer;
-  transition: color 0.12s, background 0.12s, border-color 0.12s;
+  transition: opacity 0.12s, color 0.12s, background 0.12s, border-color 0.12s;
 }
-.msg-failed-btn:hover {
+.msg-act:hover, .msg-act:focus-visible {
   color: #fff;
   background: var(--err);
   border-color: var(--err);
+  opacity: 1;
 }
                                              
                                                  

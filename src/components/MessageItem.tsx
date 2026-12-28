@@ -142,6 +142,7 @@ export function MessageItem({ m, merged, showCopy = true, isLastUser, copiedId, 
   if (!isMessageRendered(m)) return null
   const isCard = !!m.card
   const isUser = m.role === 'user'
+  const failedActions = !isCard && !!isLastUser && isUser && !!m.sendFailed
   return (
     <div className={`msg msg-${m.role}${isCard ? ' msg-card' : ''}${merged ? ' msg-merged' : ''}`} data-msg-id={m.id}>
       <div className="msg-body">
@@ -261,25 +262,35 @@ export function MessageItem({ m, merged, showCopy = true, isLastUser, copiedId, 
         )}
       </div>
       {                                               }
-      {!isCard && <CopyButton m={m} copiedId={copiedId} onCopy={onCopy} showCopy={showCopy} />}
-      {!isCard && isLastUser && m.role === 'user' && m.sendFailed && (
-        <div className="msg-failed-actions">
+      {!isCard && (failedActions ? (
+        <div className="msg-actions">
+          <CopyButton m={m} copiedId={copiedId} onCopy={onCopy} showCopy={showCopy} />
           <button
-            className="msg-failed-btn"
+            className="msg-act"
             title="删除这条发送失败的消息，内容放回输入框"
+            aria-label="撤回这条消息"
             onClick={() => onRetract?.(m)}
           >
-            撤回
+            <svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              <path d="M6 3.5L2.5 7L6 10.5" />
+              <path d="M2.5 7h7.5a3.5 3.5 0 0 1 0 7h-2" />
+            </svg>
           </button>
           <button
-            className="msg-failed-btn"
+            className="msg-act"
             title="删除这条消息并重新发送"
+            aria-label="重发这条消息"
             onClick={() => onResend?.(m)}
           >
-            重发
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              <path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8" />
+              <path d="M21 3v5h-5" />
+            </svg>
           </button>
         </div>
-      )}
+      ) : (
+        <CopyButton m={m} copiedId={copiedId} onCopy={onCopy} showCopy={showCopy} />
+      ))}
     </div>
   )
 }

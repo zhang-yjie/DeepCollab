@@ -525,11 +525,11 @@ describe('MessageItem 思考段之外无正文段时的正文兜底（纯思考�
   })
 })
 
-describe('MessageItem 发送失败操作（撤回/重发，仅最后一条用户消息）', () => {
+describe('MessageItem 发送失败操作（撤回/重发图标，仅最后一条用户消息）', () => {
   const failedUser = (over: Partial<ChatMessage> = {}): ChatMessage =>
     mk({ role: 'user', content: '没发出去的消息', sendFailed: true, ...over })
 
-  it('最后一条用户消息且发送失败：复制按钮之后渲染撤回/重发', () => {
+  it('最后一条用户消息且发送失败：复制与撤回/重发图标同处 .msg-actions 一行', () => {
     const onRetract = vi.fn()
     const onResend = vi.fn()
     const { container } = render(<MessageItem
@@ -540,30 +540,40 @@ describe('MessageItem 发送失败操作（撤回/重发，仅最后一条用户
       onResend={onResend}
     />)
     const msg = container.firstChild as HTMLElement
+    const actions = msg.children[1] as HTMLElement
+    expect(actions.className).toBe('msg-actions')
     const copy = screen.getByLabelText('复制消息内容')
-    expect(msg.children[1]).toBe(copy)
-    const actions = msg.children[2] as HTMLElement
-    expect(actions.className).toBe('msg-failed-actions')
-    fireEvent.click(screen.getByText('撤回'))
-    fireEvent.click(screen.getByText('重发'))
+    const retract = screen.getByLabelText('撤回这条消息')
+    const resend = screen.getByLabelText('重发这条消息')
+    expect(actions.children[0]).toBe(copy)
+    expect(actions.children[1]).toBe(retract)
+    expect(actions.children[2]).toBe(resend)
+    expect(retract.className).toBe('msg-act')
+    expect(resend.className).toBe('msg-act')
+    expect(retract.textContent).toBe('')
+    expect(resend.textContent).toBe('')
+    fireEvent.click(retract)
+    fireEvent.click(resend)
     expect(onRetract).toHaveBeenCalledTimes(1)
     expect(onResend).toHaveBeenCalledTimes(1)
     expect((onRetract.mock.calls[0][0] as ChatMessage).id).toBe('m1')
   })
 
-  it('不是最后一条用户消息：不显示操作按钮', () => {
+  it('不是最后一条用户消息：不显示撤回/重发图标', () => {
     render(<MessageItem m={failedUser()} {...baseProps} />)
-    expect(screen.queryByText('撤回')).toBeNull()
-    expect(screen.queryByText('重发')).toBeNull()
+    expect(screen.queryByLabelText('撤回这条消息')).toBeNull()
+    expect(screen.queryByLabelText('重发这条消息')).toBeNull()
   })
 
-  it('发送成功（无 sendFailed）：不显示操作按钮', () => {
+  it('发送成功（无 sendFailed）：不显示撤回/重发图标', () => {
     render(<MessageItem m={mk({ role: 'user', content: '成功消息' })} {...baseProps} isLastUser />)
-    expect(screen.queryByText('撤回')).toBeNull()
+    expect(screen.queryByLabelText('撤回这条消息')).toBeNull()
+    expect(screen.queryByLabelText('重发这条消息')).toBeNull()
   })
 
-  it('AI 消息即使带 sendFailed 也不显示操作按钮', () => {
+  it('AI 消息即使带 sendFailed 也不显示撤回/重发图标', () => {
     render(<MessageItem m={mk({ sendFailed: true })} {...baseProps} isLastUser />)
-    expect(screen.queryByText('撤回')).toBeNull()
+    expect(screen.queryByLabelText('撤回这条消息')).toBeNull()
+    expect(screen.queryByLabelText('重发这条消息')).toBeNull()
   })
 })
