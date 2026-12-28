@@ -18,7 +18,8 @@
 随包分发 collaboration-workflow（其余技能仅存仓库供开发/测试，不进产品包）。
 
 用法: python scripts/package_portable.py [--skip-build] [--skip-zip] [--out-dir DIR] [--keep-build]
-zip 生成成功后自动删除 .portable 下所有 build-* 中间目录（--keep-build 可保留，便于排错）。
+每次运行结束（无论成功或中途失败）自动删除 .portable 下所有 build-* 中间目录
+（--keep-build 可保留，便于排错）；cache/ 与产物 zip 不受影响。
 """
 import argparse
 import json
@@ -299,14 +300,16 @@ def main():
         ZIP_DIR = os.path.abspath(args.out_dir)
     BUILD_DIR = os.path.join(OUT_DIR, f"build-{time.strftime('%Y%m%d-%H%M%S')}")
     os.makedirs(BUILD_DIR, exist_ok=True)
-    if not args.skip_build:
-        step_build()
-    step_export_source()
-    step_electron()
-    step_python()
-    step_bat()
-    if not args.skip_zip:
-        step_zip()
+    try:
+        if not args.skip_build:
+            step_build()
+        step_export_source()
+        step_electron()
+        step_python()
+        step_bat()
+        if not args.skip_zip:
+            step_zip()
+    finally:
         if args.keep_build:
             print(f"    保留打包目录 {BUILD_DIR}（--keep-build）")
         else:
