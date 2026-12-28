@@ -37,6 +37,7 @@ const CFG = {
           name: 'gpt-priced',
           label: 'gpt-priced',
           pricing: { input: 2, output: 4, cached_input: 0.5 },
+          reasoning: { key: 'reasoning_effort', options: ['low', 'high'], default: 'high' },
           thinking_map: { none: { thinking: { type: 'disabled' } } },
         },
       ],
@@ -169,5 +170,35 @@ describe('设置-接入：模型条目编辑（价格 UI 已隐藏，思考档�
     const m = modelOf(putConfigBody(), 'custom-x', 'gpt-priced')
     expect(m && 'thinking_map' in m).toBe(false)
     expect(m?.pricing).toEqual({ input: 2, output: 4, cached_input: 0.5 })
+  })
+
+  it('清空推理档位入参三项后保存，reasoning 不再保留；thinking_map 与 pricing 不受影响', async () => {
+    await openAccessTab()
+    const dialog = openModelEditor('gpt-priced')
+    expect((screen.getByPlaceholderText('如 thinking_level / reasoning_effort') as HTMLInputElement).value).toBe('reasoning_effort')
+    fireEvent.change(screen.getByPlaceholderText('如 thinking_level / reasoning_effort'), { target: { value: '' } })
+    fireEvent.change(screen.getByPlaceholderText('英文逗号隔开，如 low,high,max'), { target: { value: '' } })
+    fireEvent.change(screen.getByPlaceholderText('如 high'), { target: { value: '' } })
+    fireEvent.click(within(dialog).getByRole('button', { name: '保存' }))
+    await waitFor(() => expect(screen.queryByRole('dialog', { name: '编辑模型' })).toBeNull())
+    fireEvent.click(screen.getByRole('button', { name: '保存' }))
+    await waitFor(() => expect(screen.getByText('已保存')).toBeTruthy())
+    const m = modelOf(putConfigBody(), 'custom-x', 'gpt-priced')
+    expect(m && 'reasoning' in m).toBe(false)
+    expect(m?.thinking_map).toEqual({ none: { thinking: { type: 'disabled' } } })
+    expect(m?.pricing).toEqual({ input: 2, output: 4, cached_input: 0.5 })
+  })
+
+  it('清空最大上下文长度后保存，context_window 不再保留', async () => {
+    await openAccessTab()
+    const dialog = openModelEditor('gpt-5.6-sol')
+    expect((screen.getByPlaceholderText('如 128000') as HTMLInputElement).value).toBe('1000000')
+    fireEvent.change(screen.getByPlaceholderText('如 128000'), { target: { value: '' } })
+    fireEvent.click(within(dialog).getByRole('button', { name: '保存' }))
+    await waitFor(() => expect(screen.queryByRole('dialog', { name: '编辑模型' })).toBeNull())
+    fireEvent.click(screen.getByRole('button', { name: '保存' }))
+    await waitFor(() => expect(screen.getByText('已保存')).toBeTruthy())
+    const m = modelOf(putConfigBody(), 'custom-x', 'gpt-5.6-sol')
+    expect(m && 'context_window' in m).toBe(false)
   })
 })

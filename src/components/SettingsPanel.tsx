@@ -1254,6 +1254,8 @@ const addModel = (idx: number) => {
     thinkingMap?: Record<string, Record<string, unknown>>,
   ): ProviderModel => {
     const merged: ProviderModel = { ...old, ...next }
+    if (!next.reasoning) delete merged.reasoning
+    if (next.context_window == null) delete merged.context_window
     if (thinkingMap) merged.thinking_map = thinkingMap
     else delete merged.thinking_map
     return merged
