@@ -47,7 +47,8 @@ describe('工具卡住告警的停止按钮', () => {
   it('告警文案不再写「可点停止」，改为独立的停止按钮', () => {
     render(<MessageItem m={stalledMsg()} {...baseProps} onStopTool={() => {}} />)
 
-    expect(screen.getByText(/疑似卡住：进展缓慢/)).toBeTruthy()
+    expect(screen.getByText(/工具调用中 · command · 2m5s/)).toBeTruthy()
+    expect(screen.queryByText(/疑似卡住/)).toBeNull()
     expect(screen.queryByText(/可点停止/)).toBeNull()
     expect(screen.getByRole('button', { name: '停止' })).toBeTruthy()
   })

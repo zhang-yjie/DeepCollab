@@ -105,7 +105,7 @@ describe('tool_progress 事件写入 store', () => {
 })
 
 describe('MessageItem 工具进度文案', () => {
-  it('运行中带进度 → 已运行时长 + 最近输出 + 行数', () => {
+  it('运行中带进度 → 只显示已运行时长，不拼进度后缀', () => {
     vi.useFakeTimers()
     render(<MessageItem
       m={mk({
@@ -114,10 +114,11 @@ describe('MessageItem 工具进度文案', () => {
       })}
       {...baseProps}
     />)
-    expect(screen.getByText(/工具调用中 · command · 5s · 最近输出 3s 前 · 40 行/)).toBeTruthy()
+    expect(screen.getByText(/工具调用中 · command · 5s/)).toBeTruthy()
+    expect(screen.queryByText(/最近输出/)).toBeNull()
   })
 
-  it('疑似卡死告警 → 显示无输出时长并提供停止按钮', () => {
+  it('疑似卡死告警 → 不拼告警后缀，仍提供停止按钮', () => {
     vi.useFakeTimers()
     render(<MessageItem
       m={mk({
@@ -130,7 +131,8 @@ describe('MessageItem 工具进度文案', () => {
       {...baseProps}
       onStopTool={() => {}}
     />)
-    expect(screen.getByText(/疑似卡住：无输出 2m8s/)).toBeTruthy()
+    expect(screen.getByText(/工具调用中 · command · 2m10s/)).toBeTruthy()
+    expect(screen.queryByText(/疑似卡住/)).toBeNull()
     expect(screen.queryByText(/可点停止/)).toBeNull()
     expect(screen.getByRole('button', { name: '停止' })).toBeTruthy()
   })

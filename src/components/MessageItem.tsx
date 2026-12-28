@@ -99,15 +99,7 @@ function CopyButton({ m, copiedId, onCopy, showCopy }: { m: ChatMessage; copiedI
 }
 
 function toolBusyText(t: ToolCallItem, now: number): string {
-  const base = `工具调用中 · ${t.name} · ${fmtDur((now - t.ts) / 1000)}`
-  const p = t.progress
-  if (!p) return base
-  const last = fmtDur(p.lastOutputAgoS)
-  if (p.warn) {
-    const kind = p.warn === 'idle' ? '无输出' : '进展缓慢'
-    return `${base} · 疑似卡住：${kind} ${last}`
-  }
-  return `${base} · 最近输出 ${last} 前${p.lines > 0 ? ` · ${p.lines} 行` : ''}`
+  return `工具调用中 · ${t.name} · ${fmtDur((now - t.ts) / 1000)}`
 }
 
 export function MessageItem({ m, merged, showCopy = true, isLastUser, copiedId, onCopy, onOpenDrawer, onStopTool, onRetract, onResend }: Props) {
