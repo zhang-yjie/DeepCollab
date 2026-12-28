@@ -280,6 +280,65 @@ def test_anthropic_effort_sent_in_request(monkeypatch):
     assert "output_config" not in seen[3]
 
 
+def test_anthropic_thinking_map_takes_priority_over_endpoint_format(monkeypatch):
+    seen = []
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        seen.append(json.loads(request.content.decode("utf-8")))
+        return httpx.Response(200, json={
+            "content": [{"type": "text", "text": "ok"}],
+            "stop_reason": "end_turn",
+            "usage": {"input_tokens": 1, "output_tokens": 1},
+        })
+
+    _mock_http(monkeypatch, handler)
+    lm = LLMManager()
+    lm.configure(providers=[{
+        "id": "p-anth",
+        "api_format": "anthropic",
+        "models": [{"name": "m-local", "thinking_map": {
+            "low": {"thinking": {"type": "enabled", "budget_tokens": 1024}},
+            "high": {"thinking": {"type": "enabled", "budget_tokens": 4096}},
+        }}],
+    }])
+    asyncio.run(lm.chat_completion(
+        [{"role": "user", "content": "hi"}], model="m-local",
+        api_key="k-test", base_url=BASE, api_format="anthropic",
+        reasoning_effort="high", provider_id="p-anth",
+    ))
+    assert seen[0]["thinking"] == {"type": "enabled", "budget_tokens": 4096}
+    assert "output_config" not in seen[0]
+
+
+def test_anthropic_reasoning_cfg_takes_priority_over_endpoint_format(monkeypatch):
+    seen = []
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        seen.append(json.loads(request.content.decode("utf-8")))
+        return httpx.Response(200, json={
+            "content": [{"type": "text", "text": "ok"}],
+            "stop_reason": "end_turn",
+            "usage": {"input_tokens": 1, "output_tokens": 1},
+        })
+
+    _mock_http(monkeypatch, handler)
+    lm = LLMManager()
+    lm.configure(providers=[{
+        "id": "p-anth",
+        "api_format": "anthropic",
+        "models": [{"name": "m-local", "reasoning": {
+            "key": "thinking_budget", "options": ["low", "high"], "default": "low"}}],
+    }])
+    asyncio.run(lm.chat_completion(
+        [{"role": "user", "content": "hi"}], model="m-local",
+        api_key="k-test", base_url=BASE, api_format="anthropic",
+        reasoning_effort="high", provider_id="p-anth",
+    ))
+    assert seen[0]["thinking_budget"] == "high"
+    assert "thinking" not in seen[0]
+    assert "output_config" not in seen[0]
+
+
 def test_chat_with_tools_anthropic_nonstream(monkeypatch):
     seen = {}
 

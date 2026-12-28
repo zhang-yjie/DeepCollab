@@ -51,9 +51,11 @@ describe('availableEfforts', () => {
     expect(availableEfforts('', '')).toEqual([])
   })
 
-  it('官方 mimo：mimo-v2.5 系全档位（none=关闭思考，low/high/max=开思考）', () => {
-    expect(availableEfforts('mimo', 'mimo-v2.5')).toEqual([...EFFORT_ORDER])
-    expect(availableEfforts('mimo', 'mimo-v2.5-pro')).toEqual([...EFFORT_ORDER])
+  it('官方 mimo：仅 mimo-v2.6 系全档位（none=关闭思考，low/high/max=开思考）', () => {
+    expect(availableEfforts('mimo', 'mimo-v2.5')).toEqual([])
+    expect(availableEfforts('mimo', 'mimo-v2.5-pro')).toEqual([])
+    expect(availableEfforts('mimo', 'mimo-v2.6-flash')).toEqual([...EFFORT_ORDER])
+    expect(availableEfforts('mimo', 'mimo-v2.6-pro-ultraspeed')).toEqual([...EFFORT_ORDER])
     expect(availableEfforts('mimo', 'mimo-tts-1')).toEqual([])
   })
 
@@ -69,6 +71,52 @@ describe('availableEfforts', () => {
     expect(availableEfforts('glm-custom', 'glm-5.2', 'chat_completions', { key: 'x', options: [], default: 'high' })).toEqual([])
     expect(availableEfforts('glm-custom', 'glm-5.2', 'chat_completions', undefined)).toEqual([])
   })
+
+  it('模型 thinking_map（配置声明）：键即可选档位，优先于 provider 级默认', () => {
+    const mimoMap = {
+      none: { thinking: { type: 'disabled' } },
+      low: { thinking: { type: 'enabled' } },
+      high: { thinking: { type: 'enabled' } },
+      max: { thinking: { type: 'enabled' } },
+    }
+    expect(availableEfforts('mimo', 'mimo-v2.6-flash', 'chat_completions', undefined, mimoMap)).toEqual([...EFFORT_ORDER])
+    expect(availableEfforts('glm-custom', 'glm-5.2', 'chat_completions', undefined, { high: {}, max: {} })).toEqual(['high', 'max'])
+    expect(availableEfforts('opencode-go', 'glm-5.1', 'chat_completions', undefined, { none: {}, low: {}, high: {} })).toEqual(['none', 'low', 'high'])
+    expect(availableEfforts('mimo', 'mimo-v2.6-flash', 'chat_completions', undefined, { '*': {} })).toEqual([...EFFORT_ORDER])
+    expect(availableEfforts('mimo', 'mimo-v2.6-flash', 'responses', undefined, { high: {} })).toEqual(['high'])
+  })
+
+  it('thinking_map 为空/缺失时退回 provider 级默认', () => {
+    expect(availableEfforts('mimo', 'mimo-v2.6-flash', 'chat_completions', undefined, {})).toEqual([...EFFORT_ORDER])
+    expect(availableEfforts('mimo', 'mimo-v2.6-flash', 'chat_completions', undefined, undefined)).toEqual([...EFFORT_ORDER])
+    expect(availableEfforts('zhipu', 'glm-5.3-flash', 'chat_completions', undefined, {})).toEqual(['low', 'high', 'max'])
+    expect(availableEfforts('mimo', 'mimo-v2.5', 'chat_completions', undefined, {})).toEqual([])
+  })
+
+  it('thinking_map 与 reasoning.options 同时存在：thinking_map 优先（与后端一致）', () => {
+    const reasoning = { key: 'thinking_level', options: ['off', 'low', 'high'], default: 'high' }
+    expect(availableEfforts('glm-custom', 'glm-5.2', 'chat_completions', reasoning, { high: {}, max: {} })).toEqual(['high', 'max'])
+  })
+
+  it('thinking_map 缺失/为空时回退 reasoning.options', () => {
+    const reasoning = { key: 'thinking_level', options: ['off', 'low', 'high'], default: 'high' }
+    expect(availableEfforts('glm-custom', 'glm-5.2', 'chat_completions', reasoning, {})).toEqual(['off', 'low', 'high'])
+    expect(availableEfforts('glm-custom', 'glm-5.2', 'chat_completions', reasoning, undefined)).toEqual(['off', 'low', 'high'])
+  })
+
+  it('responses / anthropic 端点：模型 thinking_map / reasoning.options 优先于协议全档位', () => {
+    const reasoning = { key: 'reasoning.effort', options: ['low', 'high'], default: 'high' }
+    expect(availableEfforts('glm-custom', 'glm-5.2', 'responses', reasoning, { high: {}, max: {} })).toEqual(['high', 'max'])
+    expect(availableEfforts('glm-custom', 'glm-5.2', 'anthropic', reasoning, undefined)).toEqual(['low', 'high'])
+    expect(availableEfforts('glm-custom', 'glm-5.2', 'responses', undefined, { high: {}, max: {} })).toEqual(['high', 'max'])
+    expect(availableEfforts('glm-custom', 'glm-5.2', 'anthropic', undefined, { high: {}, max: {} })).toEqual(['high', 'max'])
+  })
+
+  it('responses / anthropic 端点：未配置模型 thinking_map / reasoning 时全档位（协议内置规则）', () => {
+    expect(availableEfforts('glm-custom', 'glm-5.2', 'responses')).toEqual([...EFFORT_ORDER])
+    expect(availableEfforts('glm-custom', 'glm-5.2', 'anthropic')).toEqual([...EFFORT_ORDER])
+    expect(availableEfforts('opencode-go', 'mimo-v2.5', 'responses', undefined, {})).toEqual([...EFFORT_ORDER])
+  })
 })
 
 describe('effortSupportsReasoning', () => {
@@ -81,7 +129,8 @@ describe('effortSupportsReasoning', () => {
     expect(effortSupportsReasoning('zhipu', 'glm-5.2')).toBe(true)
     expect(effortSupportsReasoning('zhipu', 'glm-5.3-flash')).toBe(true)
     expect(effortSupportsReasoning('zhipu', 'glm-image')).toBe(false)
-    expect(effortSupportsReasoning('mimo', 'mimo-v2.5')).toBe(true)
+    expect(effortSupportsReasoning('mimo', 'mimo-v2.5')).toBe(false)
+    expect(effortSupportsReasoning('mimo', 'mimo-v2.6-flash')).toBe(true)
     expect(effortSupportsReasoning('mimo', 'mimo-tts-1')).toBe(false)
   })
 

@@ -448,6 +448,9 @@ def _ensure_builtin_providers(cfg: dict) -> None:
     models 不再重置，「同步模型」结果与用户删除语义以 config.json 为准，
     预设新增模型由同步带入。内置供应商按预设顺序重排；
     自定义供应商（builtin 非 true）保持在内置之后，相对顺序不变。
+
+    内置模型的推理档位格式（thinking_map）同样以预设为源：config.json 里已有
+    的内置模型条目缺该字段时按预设补齐；用户已声明的不覆盖，被删的模型不复活。
     """
     providers = cfg.get("providers", [])
     existing_ids = {p.get("id") for p in providers}
@@ -462,6 +465,14 @@ def _ensure_builtin_providers(cfg: dict) -> None:
         p["name"] = preset["name"]
         p["base_url"] = preset["base_url"]
         p["api_format"] = preset["api_format"]
+        preset_models = {m.get("name"): m for m in (preset.get("models") or []) if isinstance(m, dict)}
+        for m in (p.get("models") or []):
+            if not isinstance(m, dict):
+                continue
+            pm = preset_models.get(m.get("name"))
+            tm = pm.get("thinking_map") if isinstance(pm, dict) else None
+            if tm and "thinking_map" not in m:
+                m["thinking_map"] = json.loads(json.dumps(tm))
     order = {p["id"]: i for i, p in enumerate(get_builtin_providers())}
     builtins_sorted = sorted(
         [p for p in providers if p.get("builtin") and p.get("id") in order],

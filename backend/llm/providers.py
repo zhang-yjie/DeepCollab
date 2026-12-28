@@ -8,6 +8,30 @@
 
 
 
+def _thinking_map(efforts) -> dict:
+    """内置模型推理档位格式：none=关闭思考，low/high/max=enabled + reasoning_effort。"""
+    out = {}
+    for e in efforts:
+        if e == "none":
+            out[e] = {"thinking": {"type": "disabled"}}
+        else:
+            out[e] = {"thinking": {"type": "enabled"}, "reasoning_effort": e}
+    return out
+
+
+def _thinking_toggle_map(efforts) -> dict:
+    """只有开/关二值（官方无 reasoning_effort 分级）：none=disabled，其余=enabled。"""
+    return {
+        e: {"thinking": {"type": "disabled" if e == "none" else "enabled"}}
+        for e in efforts
+    }
+
+
+def _flat_effort_map(efforts) -> dict:
+    """顶层扁平 reasoning_effort=<档位>（opencode 网关）。"""
+    return {e: {"reasoning_effort": e} for e in efforts}
+
+
 _BUILTIN_PROVIDERS = [
     {
         "id": "deepseek",
@@ -17,8 +41,8 @@ _BUILTIN_PROVIDERS = [
         "api_key": "",
         "api_format": "chat_completions",
         "models": [
-            {"name": "deepseek-v4-flash", "label": "DeepSeek V4 Flash", "capabilities": {"image_gen": False, "tool_calling": True}},
-            {"name": "deepseek-v4-pro", "label": "DeepSeek V4 Pro", "capabilities": {"image_gen": False, "tool_calling": True}},
+            {"name": "deepseek-v4-flash", "label": "DeepSeek V4 Flash", "capabilities": {"image_gen": False, "tool_calling": True}, "thinking_map": _thinking_map(("none", "low", "high", "max"))},
+            {"name": "deepseek-v4-pro", "label": "DeepSeek V4 Pro", "capabilities": {"image_gen": False, "tool_calling": True}, "thinking_map": _thinking_map(("none", "low", "high", "max"))},
         ],
     },
 
@@ -30,8 +54,8 @@ _BUILTIN_PROVIDERS = [
         "api_key": "",
         "api_format": "chat_completions",
         "models": [
-            {"name": "glm-5.3-flash", "label": "GLM 5.3 Flash", "capabilities": {"image_gen": False, "tool_calling": True}},
-            {"name": "glm-5.2", "label": "GLM 5.2", "capabilities": {"image_gen": False, "tool_calling": True}},
+            {"name": "glm-5.3-flash", "label": "GLM 5.3 Flash", "capabilities": {"image_gen": False, "tool_calling": True}, "thinking_map": _thinking_map(("low", "high", "max"))},
+            {"name": "glm-5.2", "label": "GLM 5.2", "capabilities": {"image_gen": False, "tool_calling": True}, "thinking_map": _thinking_map(("none", "low", "high", "max"))},
             {"name": "glm-image", "label": "GLM Image（生图）", "capabilities": {"image_gen": True, "tool_calling": False}},
         ],
     },
@@ -44,9 +68,9 @@ _BUILTIN_PROVIDERS = [
         "api_key": "",
         "api_format": "chat_completions",
         "models": [
-            {"name": "mimo-v2.6-flash", "label": "Mimo V2.6 Flash", "capabilities": {"image_gen": False, "tool_calling": True}, "pricing": {"input": 1.0, "output": 2.0, "cached_input": 0.02}},
-            {"name": "mimo-v2.6-pro", "label": "Mimo V2.6 Pro", "capabilities": {"image_gen": False, "tool_calling": True}, "pricing": {"input": 3.0, "output": 6.0, "cached_input": 0.025}},
-            {"name": "mimo-v2.6-pro-ultraspeed", "label": "Mimo V2.6 Pro UltraSpeed", "capabilities": {"image_gen": False, "tool_calling": True}, "pricing": {"input": 30.0, "output": 60.0, "cached_input": 0.25}},
+            {"name": "mimo-v2.6-flash", "label": "Mimo V2.6 Flash", "capabilities": {"image_gen": False, "tool_calling": True}, "pricing": {"input": 1.0, "output": 2.0, "cached_input": 0.02}, "thinking_map": _thinking_toggle_map(("none", "low", "high", "max"))},
+            {"name": "mimo-v2.6-pro", "label": "Mimo V2.6 Pro", "capabilities": {"image_gen": False, "tool_calling": True}, "pricing": {"input": 3.0, "output": 6.0, "cached_input": 0.025}, "thinking_map": _thinking_toggle_map(("none", "low", "high", "max"))},
+            {"name": "mimo-v2.6-pro-ultraspeed", "label": "Mimo V2.6 Pro UltraSpeed", "capabilities": {"image_gen": False, "tool_calling": True}, "pricing": {"input": 30.0, "output": 60.0, "cached_input": 0.25}, "thinking_map": _thinking_toggle_map(("none", "low", "high", "max"))},
         ],
     },
 
@@ -58,10 +82,10 @@ _BUILTIN_PROVIDERS = [
         "api_key": "",
         "api_format": "chat_completions",
         "models": [
-            {"name": "deepseek-v4-flash", "label": "DeepSeek V4 Flash", "capabilities": {"image_gen": False, "tool_calling": True}},
-            {"name": "deepseek-v4-pro", "label": "DeepSeek V4 Pro", "capabilities": {"image_gen": False, "tool_calling": True}},
-            {"name": "glm-5.2", "label": "GLM 5.2", "capabilities": {"image_gen": False, "tool_calling": True}},
-            {"name": "glm-5.1", "label": "GLM 5.1", "capabilities": {"image_gen": False, "tool_calling": True}},
+            {"name": "deepseek-v4-flash", "label": "DeepSeek V4 Flash", "capabilities": {"image_gen": False, "tool_calling": True}, "thinking_map": _flat_effort_map(("none", "low", "high", "max"))},
+            {"name": "deepseek-v4-pro", "label": "DeepSeek V4 Pro", "capabilities": {"image_gen": False, "tool_calling": True}, "thinking_map": _flat_effort_map(("none", "low", "high", "max"))},
+            {"name": "glm-5.2", "label": "GLM 5.2", "capabilities": {"image_gen": False, "tool_calling": True}, "thinking_map": _flat_effort_map(("high", "max"))},
+            {"name": "glm-5.1", "label": "GLM 5.1", "capabilities": {"image_gen": False, "tool_calling": True}, "thinking_map": _flat_effort_map(("none", "low", "high"))},
         ],
     },
 ]

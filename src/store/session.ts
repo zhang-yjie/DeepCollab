@@ -78,6 +78,7 @@ export interface RoleMeta {
   api_format: string
                                              
   reasoning?: { key: string; options: string[]; default: string }
+  thinking_map?: Record<string, unknown>
 }
 
 export interface SessionState {
@@ -483,13 +484,15 @@ export function composeRoleViews() {
                                                                
     const modelCfg = ((prov?.models as Array<Record<string, unknown>> | undefined) ?? []).find(
       (m) => String(m?.name ?? '') === model,
-    ) as { reasoning?: { key: string; options: string[]; default: string } } | undefined
+    ) as { reasoning?: { key: string; options: string[]; default: string }; thinking_map?: Record<string, unknown> } | undefined
     const reasoning = modelCfg?.reasoning?.options?.length ? modelCfg.reasoning : undefined
+    const thinkingMap = modelCfg?.thinking_map && typeof modelCfg.thinking_map === 'object' && Object.keys(modelCfg.thinking_map).length ? modelCfg.thinking_map : undefined
     meta[rk] = {
       provider_id: providerId,
       model,
       api_format: String(prov?.api_format ?? '').trim() || 'chat_completions',
       ...(reasoning ? { reasoning } : {}),
+      ...(thinkingMap ? { thinking_map: thinkingMap } : {}),
     }
                                                                        
     efforts[rk] = validEffort(ov.reasoning_effort)

@@ -332,4 +332,16 @@ describe('syncRoleMeta（providers 基底 + 视图合成）', () => {
     syncRoleMeta({})
     expect(sessionStore.get().roleMeta).toEqual({})
   })
+
+  it('模型带 thinking_map → meta 带上（供 availableEfforts 按配置出档位）', () => {
+    syncRoleMeta({
+      roles: { main: { provider_id: 'mimo', model: 'mimo-v2.6-flash' } },
+      providers: [{
+        id: 'mimo',
+        api_format: 'chat_completions',
+        models: [{ name: 'mimo-v2.6-flash', thinking_map: { none: {}, max: {} } }],
+      }],
+    })
+    expect(sessionStore.get().roleMeta.main.thinking_map).toEqual({ none: {}, max: {} })
+  })
 })

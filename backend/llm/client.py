@@ -641,20 +641,20 @@ def _build_reasoning_kwargs(
     语义：""/None = 不传任何思考参数（保持 provider 默认，零回归）；
     "none" = 关闭思考模式；"low"/"high"/"max" = 思考档位。
 
-    优先级（v3.72：responses 原生 > 模型自定义 key（仅 chat_completions）> 内置规则）：
-    - responses 端点：OpenAI Responses 协议原生参数
-        reasoning={"effort": "none|low|high|max"}（none 即关闭思考），原样透传，
-        最高优先级——该协议下自定义 key 经 extra_body 只能发扁平字段名，无法生成
-        嵌套 reasoning.effort 对象，故 responses 直接忽略模型自定义 key。
-    - 模型配置了 providers[].models[].thinking_map（chat_completions）时：档位 → 请求片段
+    优先级（模型配置 > 端点协议内置规则）：
+    - 模型配置了 providers[].models[].thinking_map 时：档位 → 请求片段
         映射直接并入 extra_body（如 {"none": {"thinking": {"type": "disabled"}}, "high":
         {"thinking": {"type": "enabled"}}}）；档位未命中取 "*" 兜底项；两者都无则不干预。
-        优先级高于下面的 models[].reasoning 与内置规则（换模型按声明走，不靠模型名前缀猜）。
-    - 模型配置了 providers[].models[].reasoning（key/options/default 全填，chat_completions）时：
+        优先级最高（换模型按声明走，不靠模型名前缀猜；内置模型在 backend/llm/providers.py
+        预设里逐个声明了 thinking_map，config.json 缺该字段时由 _ensure_builtin_providers
+        按预设补齐；读不到声明才退到下面的 reasoning 与内置规则）。
+    - 模型配置了 providers[].models[].reasoning（key/options/default 全填）时：
         该模型用自定义 key 传档位。reasoning_effort 显式选档位 → 发 {key: 档位}
         （档位须在 options 内，否则不干预）；未选/空 → 发 {key: default}。
-        v3.72：key 含句点（如 "reasoning.effort"）→ 按嵌套对象展开发送
+        key 含句点（如 "reasoning.effort"）→ 按嵌套对象展开发送
         （{"reasoning": {"effort": "high"}}），与 Responses 原生语义一致。
+    - responses 端点（模型未配置 thinking_map / reasoning）：OpenAI Responses 协议原生参数
+        reasoning={"effort": "none|low|high|max"}（none 即关闭思考），原样透传。
     - chat_completions 端点，provider_id=opencode-go（opencode.ai 付费中转）：
         贴 opencode 源码对 openai-compatible 通道的做法，直接透传顶层
         reasoning_effort=<档位>（实测网关全部接受且 none 真实生效）；
@@ -671,12 +671,13 @@ def _build_reasoning_kwargs(
         low/high/max → thinking={"type": "enabled"} + reasoning_effort=<档位>
         （实测 200 且默认即思考，enabled 显式声明）。
     - chat_completions 端点，provider_id=mimo（小米 MiMo 官方 api.xiaomimimo.com，
-        2026-09 官方文档）：思考控制仅有顶层 thinking.type（enabled/disabled），
-        无 reasoning_effort 分级参数（未文档化字段不发送）；mimo-v2.5/v2.5-pro
+        官方深度思考文档：当前支持 mimo-v2.6-flash / mimo-v2.6-pro /
+        mimo-v2.6-pro-ultraspeed，v2.5 系已下线）：思考控制仅有顶层 thinking.type
+        （enabled/disabled），无 reasoning_effort 分级参数（未文档化字段不发送）；
         默认 enabled，思考模式下 temperature/top_p 被强制为 1.0/0.95。
         none → thinking={"type": "disabled"}；
         low/high/max → thinking={"type": "enabled"}（官方无低/中/高档，收敛为开思考）；
-        非 mimo-v2.5 前缀模型（TTS/ASR 等）不干预。
+        非 mimo-v2.6 前缀模型（TTS/ASR 等）不干预。
     - 其余情况（非 deepseek / zhipu / mimo 官方模型 / 非法档位）返回空 dict，不干预。
 
     注意（官方 api-docs.deepseek.com/zh-cn/guides/thinking_mode）：
@@ -688,19 +689,6 @@ def _build_reasoning_kwargs(
     
     
     effort = (reasoning_effort or "").strip().lower()
-    # v3.72：responses 协议用原生 reasoning.effort，优先级高于模型自定义 key。
-    # 原因：自定义 key 经 extra_body 只能发「扁平字段名」——如 key="reasoning.effort"
-    # 会变成 HTTP body 顶层字面键 "reasoning.effort"（带点号），而非嵌套对象
-    # {"reasoning": {"effort": ...}}，严格网关不认。responses 标准字段即
-    # reasoning.effort，该协议下无需（也不应）配 key。
-    if api_format == "responses":
-        if not effort:
-            return {}
-        if effort not in REASONING_EFFORTS:
-            return {}
-        return {"reasoning": {"effort": effort}}
-    if api_format == "anthropic":
-        return thinking_kwargs(effort, DEFAULT_MAX_TOKENS)
     tm = _find_model_thinking_map(providers, provider_id, model)
     if tm:
         if not effort or effort not in REASONING_EFFORTS:
@@ -716,10 +704,15 @@ def _build_reasoning_kwargs(
             chosen = opt_lower[effort]
         else:
             chosen = rc["default"]
-        # v3.72：key 含句点 → 嵌套对象发送（如 "reasoning.effort" → {"reasoning": {"effort": ...}}）
         if "." in rc["key"]:
             return {"extra_body": _nested_reasoning_key(rc["key"], chosen)}
         return {"extra_body": {rc["key"]: chosen}}
+    if api_format == "responses":
+        if not effort or effort not in REASONING_EFFORTS:
+            return {}
+        return {"reasoning": {"effort": effort}}
+    if api_format == "anthropic":
+        return thinking_kwargs(effort, DEFAULT_MAX_TOKENS)
     if not effort:
         return {}
     if effort not in REASONING_EFFORTS:
@@ -739,7 +732,7 @@ def _build_reasoning_kwargs(
             return {"extra_body": {"thinking": {"type": "disabled"}}}
         return {"extra_body": {"thinking": {"type": "enabled"}, "reasoning_effort": effort}}
     if provider_id == "mimo":
-        if not (model or "").lower().startswith("mimo-v2.5"):
+        if not (model or "").lower().startswith("mimo-v2.6"):
             return {}
         if effort == "none":
             return {"extra_body": {"thinking": {"type": "disabled"}}}
@@ -756,6 +749,32 @@ def reasoning_effort_supported(
 ) -> bool:
     """该 (provider, model, effort) 组合是否真的会向 LLM 传思考参数（§14.7 告警用）。"""
     return bool(_build_reasoning_kwargs(api_format, model, effort, provider_id, providers))
+
+
+def _anthropic_apply_model_reasoning(
+    payload: dict,
+    *,
+    model: str,
+    reasoning_effort: str | None,
+    provider_id: str = "",
+    providers: list | None = None,
+) -> dict:
+    """anthropic 端点：模型配置（thinking_map / reasoning）优先于协议内置 thinking 翻译。
+
+    anthropic 请求体由 build_payload 生成（内置 reasoning_effort → thinking/output_config），
+    不消费 _build_reasoning_kwargs 的返回值；这里在模型声明了 thinking_map 或 reasoning
+    配置时，用配置片段替换内建 thinking / output_config；未声明则原样返回（零回归）。
+    """
+    if (_find_model_thinking_map(providers, provider_id, model) is None
+            and _find_model_reasoning_cfg(providers, provider_id, model) is None):
+        return payload
+    payload.pop("thinking", None)
+    payload.pop("output_config", None)
+    extra = _build_reasoning_kwargs(
+        "anthropic", model, reasoning_effort, provider_id, providers).get("extra_body")
+    if isinstance(extra, dict) and extra:
+        payload.update(extra)
+    return payload
 
 
 def _build_response_format_kwargs(json_mode: bool, api_format: str) -> dict:
@@ -1175,6 +1194,9 @@ class LLMManager:
                 temperature=temperature,
                 reasoning_effort=reasoning_effort,
             )
+            _anthropic_apply_model_reasoning(
+                payload, model=model, reasoning_effort=reasoning_effort,
+                provider_id=provider_id, providers=getattr(self, "_providers", None))
             resp = await self._create_with_retry(
                 lambda _ov=None: _anthropic_send(
                     _make_http_client(),
@@ -1277,6 +1299,9 @@ class LLMManager:
                 temperature=temperature,
                 reasoning_effort=reasoning_effort,
             )
+            _anthropic_apply_model_reasoning(
+                payload, model=model, reasoning_effort=reasoning_effort,
+                provider_id=provider_id, providers=getattr(self, "_providers", None))
             resp = await self._create_with_retry(
                 lambda _ov=None: _anthropic_send(
                     _make_http_client(),
@@ -1929,6 +1954,9 @@ class LLMManager:
             reasoning_effort=reasoning_effort,
             stream=True,
         )
+        _anthropic_apply_model_reasoning(
+            payload, model=model, reasoning_effort=reasoning_effort,
+            provider_id=provider_id, providers=getattr(self, "_providers", None))
         reasoning_active = False
         full_text = ""
         tool_calls_acc: dict[int, dict] = {}

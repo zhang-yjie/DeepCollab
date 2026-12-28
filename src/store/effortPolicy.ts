@@ -23,7 +23,17 @@ export const EFFORT_LABELS: Record<string, string> = {
                                                           
                                                          
    
-export function availableEfforts(providerId: string, model: string, apiFormat = 'chat_completions', modelReasoning?: { key?: string; options?: string[]; default?: string }): string[] {
+function thinkingMapEfforts(tm?: Record<string, unknown>): string[] | null {
+  if (!tm || typeof tm !== 'object' || Array.isArray(tm)) return null
+  const keys = Object.keys(tm)
+  if (!keys.length) return null
+  const wildcard = keys.includes('*')
+  return EFFORT_ORDER.filter((e) => wildcard || keys.includes(e))
+}
+
+export function availableEfforts(providerId: string, model: string, apiFormat = 'chat_completions', modelReasoning?: { key?: string; options?: string[]; default?: string }, modelThinkingMap?: Record<string, unknown>): string[] {
+  const declared = thinkingMapEfforts(modelThinkingMap)
+  if (declared) return declared
   if (modelReasoning?.options?.length) return [...modelReasoning.options]
   if (apiFormat === 'responses') return [...EFFORT_ORDER]
   if (apiFormat === 'anthropic') return [...EFFORT_ORDER]
@@ -43,7 +53,7 @@ export function availableEfforts(providerId: string, model: string, apiFormat = 
     return []
   }
   if (providerId === 'mimo') {
-    if (!m.startsWith('mimo-v2.5')) return []
+    if (!m.startsWith('mimo-v2.6')) return []
     return [...EFFORT_ORDER]
   }
   if (m.includes('deepseek')) return [...EFFORT_ORDER]
@@ -51,6 +61,6 @@ export function availableEfforts(providerId: string, model: string, apiFormat = 
 }
 
                                    
-export function effortSupportsReasoning(providerId: string, model: string, apiFormat = 'chat_completions', modelReasoning?: { key?: string; options?: string[]; default?: string }): boolean {
-  return availableEfforts(providerId, model, apiFormat, modelReasoning).length > 0
+export function effortSupportsReasoning(providerId: string, model: string, apiFormat = 'chat_completions', modelReasoning?: { key?: string; options?: string[]; default?: string }, modelThinkingMap?: Record<string, unknown>): boolean {
+  return availableEfforts(providerId, model, apiFormat, modelReasoning, modelThinkingMap).length > 0
 }

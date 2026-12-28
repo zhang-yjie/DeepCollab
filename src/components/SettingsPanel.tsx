@@ -1761,12 +1761,14 @@ const addModel = (idx: number) => {
                 const provForEffort = providers.find((p) => p.id === providerId)
                 // 模型自定义推理档位入参（添加模型弹框配置）→ 档位滑块可选项取其 options
                 const modelReasoning = (provForEffort?.models ?? []).find((m) => m.name === model)?.reasoning
+                const modelThinkingMap = (provForEffort?.models ?? []).find((m) => m.name === model)?.thinking_map
                 // v3.44：该角色绑定的 (provider, model) 可用档位（滑块从左到右；无默认档）
                 const available = availableEfforts(
                   providerId,
                   model,
                   provForEffort?.api_format ?? 'chat_completions',
                   modelReasoning,
+                  modelThinkingMap,
                 )
                 // 当前模型不在列表（历史自定义名）→ 追加占位 option 防止 select 显示为空
                 const modelMissing = !!model && !models.some((m) => m.name === model)
@@ -2466,10 +2468,7 @@ const addModel = (idx: number) => {
               />
             </div>
             <div className="provider-add-model-reason">
-              <div className="provider-add-model-reason-title">
-                推理档位入参（可选）
-                <span className="provider-add-model-reason-tip">key / options / default 三项需同时填写或同时留空</span>
-              </div>
+              <div className="provider-add-model-reason-title">推理档位入参</div>
               <div className="st-row">
                 <label>key</label>
                 <input
@@ -2499,12 +2498,7 @@ const addModel = (idx: number) => {
               </div>
             </div>
             <div className="provider-add-model-reason">
-              <div className="provider-add-model-reason-title">
-                思考档位映射（可选，JSON）
-                <span className="provider-add-model-reason-tip">
-                  {'键为档位 none / low / high / max，* 为未命中档位的兜底；值为请求片段，如 {"none": {"thinking": {"type": "disabled"}}}'}
-                </span>
-              </div>
+              <div className="provider-add-model-reason-title">思考档位映射</div>
               <textarea
                 rows={3}
                 value={addModelThinkingMap}

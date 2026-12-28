@@ -46,21 +46,29 @@ def test_empty_effort_sends_nothing():
     assert _build_reasoning_kwargs("chat_completions", "glm-5.2", "", "zhipu") == {}
 
 
-def test_mimo_v25_efforts():
-    assert _build_reasoning_kwargs("chat_completions", "mimo-v2.5", "none", "mimo") == {
-        "extra_body": {"thinking": {"type": "disabled"}}
-    }
-    for effort in ("low", "high", "max"):
-        assert _build_reasoning_kwargs("chat_completions", "mimo-v2.5", effort, "mimo") == {
-            "extra_body": {"thinking": {"type": "enabled"}}
-        }
+def test_mimo_v25_offline_untouched():
+    assert _build_reasoning_kwargs("chat_completions", "mimo-v2.5", "none", "mimo") == {}
+    assert _build_reasoning_kwargs("chat_completions", "mimo-v2.5", "high", "mimo") == {}
 
 
 def test_mimo_non_chat_model_untouched():
     assert _build_reasoning_kwargs("chat_completions", "mimo-tts-1", "high", "mimo") == {}
 
 
+def test_mimo_v26_efforts():
+    for model in ("mimo-v2.6-flash", "mimo-v2.6-pro", "mimo-v2.6-pro-ultraspeed"):
+        assert _build_reasoning_kwargs("chat_completions", model, "none", "mimo") == {
+            "extra_body": {"thinking": {"type": "disabled"}}
+        }
+        for effort in ("low", "high", "max"):
+            assert _build_reasoning_kwargs("chat_completions", model, effort, "mimo") == {
+                "extra_body": {"thinking": {"type": "enabled"}}
+            }
+    assert reasoning_effort_supported("mimo", "mimo-v2.6-flash", "high")
+
+
 def test_reasoning_effort_supported_mimo():
-    assert reasoning_effort_supported("mimo", "mimo-v2.5", "none")
-    assert reasoning_effort_supported("mimo", "mimo-v2.5", "max")
+    assert reasoning_effort_supported("mimo", "mimo-v2.6-flash", "none")
+    assert reasoning_effort_supported("mimo", "mimo-v2.6-flash", "max")
+    assert not reasoning_effort_supported("mimo", "mimo-v2.5", "high")
     assert not reasoning_effort_supported("mimo", "mimo-tts-1", "high")

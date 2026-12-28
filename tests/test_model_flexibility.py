@@ -60,23 +60,114 @@ def test_thinking_map_empty_effort_does_not_intervene():
 
 
 def test_thinking_map_absent_keeps_builtin_rules():
-    assert _build_reasoning_kwargs("chat_completions", "mimo-v2.5", "none", "mimo") == {
+    assert _build_reasoning_kwargs("chat_completions", "mimo-v2.6-flash", "none", "mimo") == {
         "extra_body": {"thinking": {"type": "disabled"}}}
-    assert _build_reasoning_kwargs("chat_completions", "mimo-v2.5", "high", "mimo") == {
+    assert _build_reasoning_kwargs("chat_completions", "mimo-v2.6-flash", "high", "mimo") == {
         "extra_body": {"thinking": {"type": "enabled"}}}
     assert _build_reasoning_kwargs("chat_completions", "mimo-tts-1", "high", "mimo") == {}
     assert _build_reasoning_kwargs("chat_completions", "deepseek-v4-flash", "none", "deepseek") == {
         "extra_body": {"thinking": {"type": "disabled"}}}
     assert _build_reasoning_kwargs("chat_completions", "glm-5.2", "none", "zhipu") == {
         "extra_body": {"thinking": {"type": "disabled"}}}
-    assert _build_reasoning_kwargs("chat_completions", "glm-5.2", "high", "opencode-go", get_builtin_providers()) == {
-        "reasoning_effort": "high"}
+    assert _build_reasoning_kwargs("chat_completions", "glm-5.2", "high", "opencode-go", [
+        {"id": "opencode-go", "models": [{"name": "glm-5.2"}]}]) == {"reasoning_effort": "high"}
 
 
-def test_builtin_mimo_v26_has_no_thinking_map_yet():
+def test_model_config_takes_priority_over_endpoint_format():
+    providers = [{
+        "id": "p-custom",
+        "models": [{
+            "name": "gpt-6.3-astra",
+            "reasoning": {"key": "reasoning.effort", "options": ["low", "high", "max"], "default": "max"},
+        }],
+    }]
+    assert _build_reasoning_kwargs("responses", "gpt-6.3-astra", "low", "p-custom", providers) == {
+        "extra_body": {"reasoning": {"effort": "low"}}}
+    assert _build_reasoning_kwargs("responses", "gpt-6.3-astra", "", "p-custom", providers) == {
+        "extra_body": {"reasoning": {"effort": "max"}}}
+    assert _build_reasoning_kwargs("anthropic", "gpt-6.3-astra", "high", "p-custom", providers) == {
+        "extra_body": {"reasoning": {"effort": "high"}}}
+    assert _build_reasoning_kwargs("responses", "gpt-6.3-astra", "low", "p-custom", []) == {
+        "reasoning": {"effort": "low"}}
+    assert _build_reasoning_kwargs("anthropic", "claude-x", "low", "p-custom", []) == {
+        "output_config": {"effort": "low"}, "thinking": {"type": "enabled", "budget_tokens": 2048}}
+
+
+def test_thinking_map_takes_priority_over_reasoning_cfg_and_endpoint_format():
+    providers = [{
+        "id": "p-custom",
+        "models": [{
+            "name": "gpt-x",
+            "reasoning": {"key": "reasoning.effort", "options": ["low", "high"], "default": "high"},
+            "thinking_map": {"high": {"reasoning": {"effort": "high"}},
+                             "max": {"reasoning": {"effort": "max"}}},
+        }],
+    }]
+    assert _build_reasoning_kwargs("responses", "gpt-x", "high", "p-custom", providers) == {
+        "extra_body": {"reasoning": {"effort": "high"}}}
+    assert _build_reasoning_kwargs("responses", "gpt-x", "low", "p-custom", providers) == {}
+    assert _build_reasoning_kwargs("anthropic", "gpt-x", "max", "p-custom", providers) == {
+        "extra_body": {"reasoning": {"effort": "max"}}}
+
+
+def test_builtin_presets_declare_thinking_map():
     providers = get_builtin_providers()
-    assert _build_reasoning_kwargs("chat_completions", "mimo-v2.6-flash", "none", "mimo", providers) == {}
-    assert _build_reasoning_kwargs("chat_completions", "mimo-v2.6-flash", "high", "mimo", providers) == {}
+    by_key = {(p["id"], m["name"]): m for p in providers for m in p["models"]}
+    assert list(by_key[("deepseek", "deepseek-v4-flash")]["thinking_map"]) == ["none", "low", "high", "max"]
+    assert by_key[("zhipu", "glm-5.2")]["thinking_map"]["low"] == {
+        "thinking": {"type": "enabled"}, "reasoning_effort": "low"}
+    assert list(by_key[("zhipu", "glm-5.3-flash")]["thinking_map"]) == ["low", "high", "max"]
+    assert "thinking_map" not in by_key[("zhipu", "glm-image")]
+    assert by_key[("opencode-go", "glm-5.2")]["thinking_map"] == {
+        "high": {"reasoning_effort": "high"}, "max": {"reasoning_effort": "max"}}
+    assert list(by_key[("opencode-go", "glm-5.1")]["thinking_map"]) == ["none", "low", "high"]
+
+
+def test_builtin_declared_thinking_map_takes_priority():
+    providers = get_builtin_providers()
+    assert _build_reasoning_kwargs("chat_completions", "glm-5.2", "high", "opencode-go", providers) == {
+        "extra_body": {"reasoning_effort": "high"}}
+    assert _build_reasoning_kwargs("chat_completions", "glm-5.2", "low", "opencode-go", providers) == {}
+    assert _build_reasoning_kwargs("chat_completions", "glm-5.3-flash", "none", "zhipu", providers) == {}
+    assert _build_reasoning_kwargs("chat_completions", "glm-5.3-flash", "high", "zhipu", providers) == {
+        "extra_body": {"thinking": {"type": "enabled"}, "reasoning_effort": "high"}}
+
+
+def test_ensure_builtin_providers_backfills_thinking_map():
+    from backend.config import _ensure_builtin_providers
+
+    cfg = {"providers": [{
+        "id": "mimo", "name": "Mimo", "builtin": True,
+        "base_url": "https://api.xiaomimimo.com/v1", "api_key": "sk-keep",
+        "api_format": "chat_completions",
+        "models": [
+            {"name": "mimo-v2.6-flash", "label": "Mimo V2.6 Flash"},
+            {"name": "mimo-v2.6-pro", "label": "Mimo V2.6 Pro",
+             "thinking_map": {"high": {"thinking": {"type": "enabled"}}}},
+            {"name": "custom-model", "label": "Custom"},
+        ],
+    }]}
+    _ensure_builtin_providers(cfg)
+    mimo = next(p for p in cfg["providers"] if p["id"] == "mimo")
+    models = {m["name"]: m for m in mimo["models"]}
+    assert models["mimo-v2.6-flash"]["thinking_map"]["none"] == {"thinking": {"type": "disabled"}}
+    assert models["mimo-v2.6-flash"]["thinking_map"]["max"] == {"thinking": {"type": "enabled"}}
+    assert models["mimo-v2.6-pro"]["thinking_map"] == {"high": {"thinking": {"type": "enabled"}}}
+    assert "thinking_map" not in models["custom-model"]
+    assert [m["name"] for m in mimo["models"]] == ["mimo-v2.6-flash", "mimo-v2.6-pro", "custom-model"]
+
+
+def test_builtin_mimo_v26_declares_thinking_map():
+    providers = get_builtin_providers()
+    mimo = next(p for p in providers if p["id"] == "mimo")
+    for m in mimo["models"]:
+        assert list(m["thinking_map"]) == ["none", "low", "high", "max"]
+        assert m["thinking_map"]["none"] == {"thinking": {"type": "disabled"}}
+        assert m["thinking_map"]["high"] == {"thinking": {"type": "enabled"}}
+        for effort in ("none", "low", "high", "max"):
+            assert _build_reasoning_kwargs(
+                "chat_completions", m["name"], effort, "mimo", providers) == {
+                "extra_body": m["thinking_map"][effort]}
 
 
 def test_declared_pricing_takes_effect():

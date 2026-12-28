@@ -581,7 +581,7 @@ export function FlowPanel({
           {ALL_ROLES.map((r) => {
             const meta = roleMeta[r]
             const available = meta
-              ? availableEfforts(meta.provider_id, meta.model, meta.api_format, meta.reasoning)
+              ? availableEfforts(meta.provider_id, meta.model, meta.api_format, meta.reasoning, meta.thinking_map)
               : []
             const isActive = effActiveRole === r
             const curProvider = meta?.provider_id ?? 'deepseek'
