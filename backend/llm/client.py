@@ -1392,6 +1392,8 @@ class LLMManager:
           response.output_text.delta     → content
           response.output_item.added + function_call_arguments.delta → 累积 tool_calls
           response.completed/incomplete/failed → 收尾（usage 从事件携带的 response.usage 取）
+          response.failed（带 response.error）→ 未产出正文时按重试窗口重建请求；预算用尽（或已产出正文）
+            时把 error 写入 stream_error 上报，不再被上层当「空响应」
 
         Responses 流式无 data: [DONE]，结束判定以终态事件为准。
         emit_final=True → 收尾发 text / tool_calls / usage（stream_chat_with_tools 7 事件）；
@@ -1425,6 +1427,7 @@ class LLMManager:
         reasoning_chars = 0
         resp_status = ""
         resp_incomplete = ""
+        resp_error = ""
         stream_retry = self._new_retry_window()
         while True:
             try:
@@ -1494,6 +1497,11 @@ class LLMManager:
                             _inc = _uget(resp, "incomplete_details", None)
                             if _inc is not None:
                                 resp_incomplete = str(_uget(_inc, "reason", "") or "")
+                            _err = _uget(resp, "error", None)
+                            if _err is not None or etype == "response.failed":
+                                _code = str(_uget(_err, "code", "") or "")
+                                _msg = str(_uget(_err, "message", "") or "")
+                                resp_error = ": ".join(x for x in (_code, _msg) if x) or "response.failed"
                         break  
             except _stream_interrupt_types() as e:
                 allowed, delay = stream_retry.take()
@@ -1513,6 +1521,24 @@ class LLMManager:
                     await stream.close()
                 except Exception:
                     pass
+            if resp_error:
+                allowed, delay = (False, 0.0) if produced_body else stream_retry.take()
+                if allowed:
+                    logger.warning(
+                        "LLM 流式响应失败（未产出正文），%.1fs 后重建请求重试（第 %d 次）: %s",
+                        delay, stream_retry.attempt, resp_error,
+                    )
+                    if await _retry_sleep(cancel_event, delay):
+                        resp_status = ""
+                        resp_incomplete = ""
+                        resp_error = ""
+                        continue
+                else:
+                    logger.warning(
+                        "LLM 流式响应失败: model=%s format=responses status=%s error=%s",
+                        model, resp_status or "-", resp_error,
+                    )
+                stream_error = stream_error or resp_error
             break
 
         if reasoning_active:
