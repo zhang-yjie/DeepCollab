@@ -775,7 +775,7 @@ export function markSendFailed(convId: string, clientMsgId?: string): void {
   }
   if (idx < 0) return
   const userMsg = list[idx]
-  if (list.slice(idx + 1).some(msgHasAssistantOutput)) return
+  if (list.slice(idx + 1).some((m) => !m.interrupted && msgHasAssistantOutput(m))) return
   const hi = emptyStreamingTail(list, idx + 1)
   const next = [...list.slice(0, idx), { ...userMsg, sendFailed: true }, ...list.slice(hi)]
   messagesStore.set({ byConv: { ...byConv, [convId]: next } })
@@ -1210,6 +1210,7 @@ export function doneEventToStore(ev: {
   images?: string[]
   videos?: string[]
   msg_id?: number
+  interrupted?: boolean
 }) {
   const convId = (ev.conversation_id ?? '') || ''
   if (!convId) return
@@ -1251,6 +1252,7 @@ export function doneEventToStore(ev: {
         ...(ev.turn_duration_ms != null ? { turnDurationMs: ev.turn_duration_ms } : {}),
         ...(ev.images && ev.images.length > 0 ? { images: ev.images } : {}),
         ...(ev.videos && ev.videos.length > 0 ? { videos: ev.videos } : {}),
+        ...(ev.interrupted ? { interrupted: true } : {}),
       }
       delete next.streaming
       messagesStore.set({
@@ -1260,6 +1262,7 @@ export function doneEventToStore(ev: {
         },
       })
     }
+    if (ev.interrupted) markSendFailed(convId)
     return
   }
   if (streamingMsg && isSystem) {
@@ -1314,6 +1317,7 @@ export function doneEventToStore(ev: {
       ...(ev.turn_duration_ms != null ? { turnDurationMs: ev.turn_duration_ms } : {}),
       ...(ev.images && ev.images.length > 0 ? { images: ev.images } : {}),
       ...(ev.videos && ev.videos.length > 0 ? { videos: ev.videos } : {}),
+      ...(ev.interrupted ? { interrupted: true } : {}),
     })
   } else if (ev.content) {
     messagesStore.set({
@@ -1330,12 +1334,14 @@ export function doneEventToStore(ev: {
             ...(ev.turn_duration_ms != null ? { turnDurationMs: ev.turn_duration_ms } : {}),
             ...(ev.images && ev.images.length > 0 ? { images: ev.images } : {}),
             ...(ev.videos && ev.videos.length > 0 ? { videos: ev.videos } : {}),
+            ...(ev.interrupted ? { interrupted: true } : {}),
             ts: Date.now(),
           },
         ]),
       },
     })
   }
+  if (ev.interrupted) markSendFailed(convId)
 }
 
 /**

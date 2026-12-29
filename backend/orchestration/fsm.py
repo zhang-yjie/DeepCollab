@@ -2508,6 +2508,7 @@ async def _finish_turn(state: PipelineState, ctx: FsmContext, result: dict,
     except Exception:
         pass
     text = (result.get("text") or "").strip()
+    stream_interrupted = bool(result.get("stream_interrupted"))
     reasoning = (result.get("reasoning") or "").strip()  
 
     
@@ -2541,7 +2542,8 @@ async def _finish_turn(state: PipelineState, ctx: FsmContext, result: dict,
             if mid:
                 try:
                     finalized = ctx.memory.finalize_draft_message(
-                        mid, text, reasoning_content=reasoning, msg_type="normal",
+                        mid, text, reasoning_content=reasoning,
+                        msg_type="interrupted" if stream_interrupted else "normal",
                         images=gen_images or None,
                         videos=gen_videos or None,
                         turn_duration_ms=int(turn_ms) if turn_ms is not None else None,
@@ -2552,7 +2554,9 @@ async def _finish_turn(state: PipelineState, ctx: FsmContext, result: dict,
                     logger.warning("fsm finish: conv=%s 草稿定稿失败: %s", ctx.conv_id, e)
             if not finalized:
                 db_msg_id = ctx.memory.add_message(
-                    ctx.conv_id, "assistant", text, msg_type="normal", source="direct", speaker=speaker,
+                    ctx.conv_id, "assistant", text,
+                    msg_type="interrupted" if stream_interrupted else "normal",
+                    source="direct", speaker=speaker,
                     reasoning_content=reasoning, images=gen_images or None,
                     videos=gen_videos or None,
                     client_msg_id=draft_registry.turn_client_id(ctx.conv_id),
@@ -2594,6 +2598,7 @@ async def _finish_turn(state: PipelineState, ctx: FsmContext, result: dict,
             "images": gen_images_evt,
             "videos": gen_videos_evt,
             "msg_id": db_msg_id,
+            "interrupted": stream_interrupted,
         })
     except Exception as e:
         

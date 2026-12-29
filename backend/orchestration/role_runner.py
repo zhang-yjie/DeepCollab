@@ -1500,6 +1500,7 @@ async def run_role_turn(
     usage_data: dict | None = None
     tool_calls: list = []
     _last_finish_reason = ""
+    stream_interrupted = False
 
     round_texts: list[str] = []
 
@@ -1695,7 +1696,7 @@ async def run_role_turn(
             msgs_override（v3.70）：非 None 时用该消息列表（重试注入「精简思考」用）；
             无论哪个来源，发送前都过一遍 _fuse_input_msgs 单次输入熔断。
             """
-            nonlocal usage_data, reasoning_total, _feedback_recorded, _first_token_ms, _last_finish_reason, full_response
+            nonlocal usage_data, reasoning_total, _feedback_recorded, _first_token_ms, _last_finish_reason, full_response, stream_interrupted
             usage_data = None
             send_msgs = _fuse_input_msgs(msgs_override if msgs_override is not None else msgs)
             valid, reason = validate_tool_message_pairs(send_msgs)
@@ -1706,6 +1707,7 @@ async def run_role_turn(
             tool_calls = []
             truncated = False
             stream_error: str | None = None
+            stream_interrupted = False
             degraded = False
 
             seg_id: str | None = None  # 当前思考分段：None=未开段（同一次调用内思考/正文交替时复用首个 seg_id）
@@ -1904,6 +1906,7 @@ async def run_role_turn(
             if stream_error:
                 _dropped_tcs = bool(tool_calls)
                 text, tool_calls = _apply_stream_error_tail(text, tool_calls, stream_error)
+                stream_interrupted = True
                 logger.warning(
                     "run_role_turn: role=%s conv=%s 流式响应中断: %s%s",
                     rc.role, conv_id, stream_error,
@@ -3261,6 +3264,7 @@ async def run_role_turn(
         "anchors": anchor_records,
         "usage": usage_data,
         "force_done": getattr(ctx, "steer_force_done", False),
+        **({"stream_interrupted": True} if stream_interrupted else {}),
         **({"error": run_error} if run_error else {}),
         **({"stopped": True} if stopped_by_user else {}),
     }

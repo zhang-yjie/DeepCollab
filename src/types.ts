@@ -26,6 +26,7 @@ export interface DoneEvent extends WsEventBase {
   anchor_completion?: AnchorCompletion                                   
   turn_duration_ms?: number                                     
   msg_id?: number
+  interrupted?: boolean
 }
 
                           

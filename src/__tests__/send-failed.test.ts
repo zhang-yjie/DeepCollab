@@ -4,12 +4,14 @@ import { join } from 'node:path'
 import {
   clearConversationMessages,
   clearSendFailed,
+  doneEventToStore,
   finalizeFailedTurn,
   markSendFailed,
   markStoppedTurn,
   messagesStore,
   removeFailedMessage,
   restoreConversationMessages,
+  startStreamingMessage,
   type ChatMessage,
 } from '../store/messages'
 
@@ -234,5 +236,44 @@ describe('pipeline_abort 停止接线（App.tsx 源级断言）', () => {
     expect(block).toContain("ev.abort_reason === 'user'")
     expect(block).toContain('markStoppedTurn(')
     expect(block.indexOf('markStoppedTurn(')).toBeLessThan(block.indexOf('finalizeStreamingForConfirm('))
+  })
+})
+
+describe('done 流中断（interrupted）→ 撤回/重发', () => {
+  it('done 带 interrupted：助手消息标 interrupted，用户消息标 sendFailed', () => {
+    seed([mk({ id: 'u-1', content: '问题', optimistic: true })])
+    startStreamingMessage(CONV)
+    doneEventToStore({
+      type: 'done',
+      conversation_id: CONV,
+      content: '半截回复\n\n流输出中断，请稍后重试',
+      interrupted: true,
+    })
+    const l = list()
+    expect(l[0].sendFailed).toBe(true)
+    expect(l[1].interrupted).toBe(true)
+    expect(l[1].streaming).toBe(false)
+  })
+
+  it('done 不带 interrupted：正常收尾不标失败', () => {
+    seed([mk({ id: 'u-1', content: '问题', optimistic: true })])
+    startStreamingMessage(CONV)
+    doneEventToStore({ type: 'done', conversation_id: CONV, content: '正常回复' })
+    const l = list()
+    expect(l[0].sendFailed).toBeUndefined()
+    expect(l[1].interrupted).toBeUndefined()
+  })
+
+  it('流中断后撤回：removeFailedMessage 连同 interrupted 助手消息一起删', () => {
+    seed([mk({ id: 'u-1', content: '问题', optimistic: true })])
+    startStreamingMessage(CONV)
+    doneEventToStore({
+      type: 'done',
+      conversation_id: CONV,
+      content: '半截回复\n\n流输出中断，请稍后重试',
+      interrupted: true,
+    })
+    removeFailedMessage(CONV, list()[0].id)
+    expect(list()).toHaveLength(0)
   })
 })
