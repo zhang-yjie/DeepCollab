@@ -6,7 +6,7 @@ import App from '../App'
 import { Lightbox } from '../components/Lightbox'
 import { MessageItem } from '../components/MessageItem'
 import { lightboxStore, openLightbox } from '../store/lightbox'
-import type { ChatMessage } from '../store/messages'
+import { messagesStore, type ChatMessage } from '../store/messages'
 import { sessionStore } from '../store/session'
 
 vi.mock('../api', () => ({
@@ -130,5 +130,29 @@ describe('输入框待发送图片单击放大（App 集成）', () => {
     expect(document.querySelector('.lightbox-backdrop')).toBeNull()
     fireEvent.click(document.querySelector('.ia-thumb-rm') as HTMLElement)
     expect(document.querySelector('.ia-thumb')).toBeNull()
+  })
+
+  it('撤回带图消息回填相对路径 → 缩略图与灯箱地址补 API_BASE 前缀', async () => {
+    messagesStore.set({
+      byConv: {
+        'conv-lb': [
+          { id: 'u-1', convId: 'conv-lb', role: 'user', content: '带图提问', ts: Date.now(), images: ['uploads/c1/a.png'], sendFailed: true },
+        ],
+      },
+    })
+    render(<App />)
+    const retract = await waitFor(() => {
+      const btn = screen.getByLabelText('撤回这条消息')
+      expect(btn).toBeTruthy()
+      return btn
+    })
+    fireEvent.click(retract)
+    await waitFor(() => {
+      expect(document.querySelector('.ia-thumb')).not.toBeNull()
+    })
+    const thumb = document.querySelector('.ia-thumb') as HTMLImageElement
+    expect(thumb.getAttribute('src')).toBe(`${API_BASE}/api/uploads/c1/a.png`)
+    fireEvent.click(thumb)
+    expect(lightboxStore.get().src).toBe(`${API_BASE}/api/uploads/c1/a.png`)
   })
 })

@@ -74,6 +74,7 @@ import { lastRenderedMessage } from './lib/msgActivity'
 import { DialogHost } from './components/DialogHost'
 import { Lightbox } from './components/Lightbox'
 import { openLightbox } from './store/lightbox'
+import { resolveImageSrc } from './lib/imgSrc'
 import { useActivityCount } from './store/activity'
 import { confirmDialog, toast } from './store/dialog'
 import { apiFetch } from './api'
@@ -2275,7 +2276,7 @@ useWsEvent('steer_consumed', onEvent, status === 'open') // v3.26：补注册（
               <div className="ia-files">
                 {pendingImages.map((img, i) => (
                   <span key={i} className="ia-thumb-wrap">
-                    <img src={img} alt="待发送图片" className="ia-thumb" onClick={() => openLightbox(img)} />
+                    <img src={resolveImageSrc(img)} alt="待发送图片" className="ia-thumb" onClick={() => openLightbox(resolveImageSrc(img))} />
                     <button
                       className="ia-thumb-rm"
                       title="移除图片"
