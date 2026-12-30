@@ -607,6 +607,8 @@ class MemoryManager:
 
         if "sort_at" not in existing_cols:
             self.conn.execute("ALTER TABLE conversations ADD COLUMN sort_at TEXT DEFAULT NULL")
+        if "starred" not in existing_cols:
+            self.conn.execute("ALTER TABLE conversations ADD COLUMN starred INTEGER DEFAULT 0")
 
         msg_cols = {r[1] for r in self.conn.execute("PRAGMA table_info(messages)").fetchall()}
         if "source" not in msg_cols:
@@ -932,15 +934,15 @@ class MemoryManager:
     def list_conversations(self, project_id: str | None = None) -> list[dict]:
         if project_id:
             rows = self.conn.execute(
-                "SELECT id, title, scenario, parent_id, project_id, model, expertise, skill, permission_mode, created_at, updated_at FROM conversations WHERE project_id = ? ORDER BY COALESCE(NULLIF(sort_at, ''), updated_at) DESC",
+                "SELECT id, title, scenario, parent_id, project_id, model, expertise, skill, permission_mode, created_at, updated_at, starred FROM conversations WHERE project_id = ? ORDER BY COALESCE(NULLIF(sort_at, ''), updated_at) DESC",
                 (project_id,),
             ).fetchall()
         else:
             rows = self.conn.execute(
-                "SELECT id, title, scenario, parent_id, project_id, model, expertise, skill, permission_mode, created_at, updated_at FROM conversations ORDER BY COALESCE(NULLIF(sort_at, ''), updated_at) DESC"
+                "SELECT id, title, scenario, parent_id, project_id, model, expertise, skill, permission_mode, created_at, updated_at, starred FROM conversations ORDER BY COALESCE(NULLIF(sort_at, ''), updated_at) DESC"
             ).fetchall()
         return [
-            {"id": r[0], "title": r[1], "scenario": r[2], "parent_id": r[3], "project_id": r[4], "model": r[5], "expertise": _parse_expertise(r[6]), "skill": r[7] or "", "permission_mode": (r[8] or "").strip(), "created_at": r[9], "updated_at": r[10]}
+            {"id": r[0], "title": r[1], "scenario": r[2], "parent_id": r[3], "project_id": r[4], "model": r[5], "expertise": _parse_expertise(r[6]), "skill": r[7] or "", "permission_mode": (r[8] or "").strip(), "created_at": r[9], "updated_at": r[10], "starred": bool(r[11])}
             for r in rows
         ]
 
@@ -954,7 +956,7 @@ class MemoryManager:
         sql = (
             "SELECT c.id, c.title, c.scenario, c.parent_id, c.project_id, c.model, c.expertise, "
             "c.skill, c.permission_mode, c.created_at, c.updated_at, "
-            "p.mode, p.cost_total, p.tokens_by_role, c.sort_at "
+            "p.mode, p.cost_total, p.tokens_by_role, c.sort_at, c.starred "
             "FROM conversations c LEFT JOIN pipeline_state p ON p.conv_id = c.id"
         )
         params: tuple = ()
@@ -977,6 +979,7 @@ class MemoryManager:
                 "mode": r[11] or "", "cost_total": float(r[12] or 0.0),
                 "tokens_total": _parse_tokens_total(r[13]),
                 "sort_at": r[14] or "",
+                "starred": bool(r[15]),
             }
             for r in rows
         ]
@@ -988,6 +991,14 @@ class MemoryManager:
             return False
         value = sort_at or datetime.now(timezone.utc).isoformat()
         self.conn.execute("UPDATE conversations SET sort_at = ? WHERE id = ?", (value, conv_id))
+        self.conn.commit()
+        return True
+
+    @_locked
+    def set_conversation_starred(self, conv_id: str, starred: bool) -> bool:
+        if self.get_conversation(conv_id) is None:
+            return False
+        self.conn.execute("UPDATE conversations SET starred = ? WHERE id = ?", (1 if starred else 0, conv_id))
         self.conn.commit()
         return True
 

@@ -4,7 +4,7 @@ import { describe, expect, it, beforeEach } from 'vitest'
 import { conversationTitleToStore, sessionStore } from '../store/session'
 
 function mkConv(id: string, title: string) {
-  return { id, title, expertise: [], skill: '', mode: '', permissionMode: '', costTotal: 0, tokensTotal: 0, updatedAt: '', createdAt: '', projectId: '' }
+  return { id, title, expertise: [], skill: '', mode: '', permissionMode: '', costTotal: 0, tokensTotal: 0, updatedAt: '', createdAt: '', projectId: '', starred: false }
 }
 
 describe('conversationTitleToStore（自动命名同步侧栏）', () => {

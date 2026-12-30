@@ -35,6 +35,7 @@ export interface SessionItem {
   projectId: string
                                      
   createdAt: string
+  starred: boolean
 }
 export interface ProjectItem {
   id: string
@@ -915,6 +916,7 @@ export async function fetchConversationsRaw(projectId?: string): Promise<Session
       updatedAt: String(c.updated_at ?? ''),
       createdAt: String(c.created_at ?? ''),
       projectId: String(c.project_id ?? ''),
+      starred: Boolean(c.starred),
     }))
     sessionStore.set({ conversations: items })
     return items
@@ -1013,6 +1015,7 @@ export interface OptimizeReportItem {
   updatedAt: string
   createdAt: string
   projectId: string
+  starred: boolean
 }
 
 export async function fetchOptimizeReports(): Promise<OptimizeReportItem[]> {
@@ -1029,6 +1032,7 @@ export async function fetchOptimizeReports(): Promise<OptimizeReportItem[]> {
       updatedAt: String(c.updated_at ?? ''),
       createdAt: String(c.created_at ?? ''),
       projectId: String(c.project_id ?? ''),
+      starred: Boolean(c.starred),
     }))
   } catch {
     return []
@@ -1231,6 +1235,34 @@ export async function reorderConversation(convId: string): Promise<boolean> {
   } catch {
     return false
   }
+}
+
+export async function setConversationStarred(convId: string, starred: boolean): Promise<boolean> {
+  sessionStore.set({
+    conversations: sessionStore.get().conversations.map((c) =>
+      c.id === convId ? { ...c, starred } : c,
+    ),
+  })
+  let ok = false
+  try {
+    const r = await apiFetch(`/api/conversations/${encodeURIComponent(convId)}/starred`, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ starred }),
+    })
+    const data = await r.json()
+    ok = !!data.ok
+  } catch {
+    ok = false
+  }
+  if (!ok) {
+    sessionStore.set({
+      conversations: sessionStore.get().conversations.map((c) =>
+        c.id === convId ? { ...c, starred: !starred } : c,
+      ),
+    })
+  }
+  return ok
 }
 
                                         

@@ -22,6 +22,7 @@ import {
   reorderConversation,
   resetRolePrefsForNewConv,
   sessionStore,
+  setConversationStarred,
   setOptimizeOpen,
   toggleOptimizeOpen,
   toggleProjectCollapsed,
@@ -72,6 +73,11 @@ const IcMoveTop = () => (
 const IcClear = () => (
   <svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
     <path d="M2 4h12M5.5 4V2.5h5V4M3.5 4l.8 9h7.4l.8-9M6.5 7v4M9.5 7v4" />
+  </svg>
+)
+const IcStar = ({ filled }: { filled?: boolean }) => (
+  <svg width="12" height="12" viewBox="0 0 16 16" fill={filled ? 'currentColor' : 'none'} stroke="currentColor" strokeWidth="1.3" strokeLinejoin="round" aria-hidden="true">
+    <path d="M8 1.5l1.85 4.4 4.75.4-3.7 3.1 1.1 4.6L8 11.5l-3.9 2.5 1.1-4.6-3.7-3.1 4.75-.4z" />
   </svg>
 )
                                                                      
@@ -144,6 +150,7 @@ export function Sidebar({ onSwitchConv }: { onSwitchConv: (convId: string) => vo
   const [renamingId, setRenamingId] = useState<string | null>(null)
   const [renameValue, setRenameValue] = useState('')
   const [convSearch, setConvSearch] = useState('')
+  const [starOnly, setStarOnly] = useState(false)
   const [moreShown, setMoreShown] = useState<Record<string, number>>({})
   const booting = loading && projects.length === 0 && conversations.length === 0
 
@@ -188,9 +195,10 @@ export function Sidebar({ onSwitchConv }: { onSwitchConv: (convId: string) => vo
   const isOpt = (c: SessionItem) => c.skill === 'optimization'
   const searchTerms = convSearch.trim().toLowerCase().split(/\s+/).filter(Boolean)
   const searching = searchTerms.length > 0
+  const filtering = searching || starOnly
   const hitTitle = (title: string) => searchTerms.every((w) => title.toLowerCase().includes(w))
-  const convMatches = (c: SessionItem) => !searching || hitTitle(c.title || '新会话')
-  const reportMatches = (r: OptimizeReportItem) => !searching || hitTitle(r.title || '系统优化分析')
+  const convMatches = (c: SessionItem) => (!searching || hitTitle(c.title || '新会话')) && (!starOnly || c.starred)
+  const reportMatches = (r: OptimizeReportItem) => (!searching || hitTitle(r.title || '系统优化分析')) && (!starOnly || r.starred)
   const normalConvs = conversations.filter((c) => !isOpt(c))
   const convsOf = (projId: string) => normalConvs.filter((c) => c.projectId === projId && convMatches(c))
   const orphanConvs = normalConvs.filter((c) => !c.projectId && convMatches(c))
@@ -257,6 +265,7 @@ export function Sidebar({ onSwitchConv }: { onSwitchConv: (convId: string) => vo
     }
     sessionStore.set({ activeProjectId: proj.id, activeConvId: '' })
     setConvSearch('')
+    setStarOnly(false)
     await fetchConversations().finally(() => sessionStore.set({ conversationsLoading: false }))
     if (proj.already_exists) {
       toast(`该目录已存在项目「${proj.name}」，已为你打开`, 'info')
@@ -291,6 +300,7 @@ export function Sidebar({ onSwitchConv }: { onSwitchConv: (convId: string) => vo
       return
     }
     setConvSearch('')
+    setStarOnly(false)
     setOptimizeOpen(true)
     const now = new Date().toISOString()
     setReports((prev) =>
@@ -304,6 +314,7 @@ export function Sidebar({ onSwitchConv }: { onSwitchConv: (convId: string) => vo
               updatedAt: now,
               createdAt: now,
               projectId: activeProjectId,
+              starred: false,
             },
             ...prev,
           ],
@@ -335,6 +346,7 @@ export function Sidebar({ onSwitchConv }: { onSwitchConv: (convId: string) => vo
     const id = await createConversation(projId)
     if (id) {
       setConvSearch('')
+      setStarOnly(false)
       await fetchConversations().finally(() => sessionStore.set({ conversationsLoading: false }))
       // v3.72：新建会话 → 把 config 角色偏好（供应商/模型/思考档位）快照绑定到该会话
       resetRolePrefsForNewConv(id)
@@ -399,6 +411,21 @@ export function Sidebar({ onSwitchConv }: { onSwitchConv: (convId: string) => vo
     await fetchConversations()
   }
 
+  const toggleConvStar = async (c: SessionItem) => {
+    const ok = await setConversationStarred(c.id, !c.starred)
+    if (!ok) toast('收藏操作失败', 'error')
+  }
+
+  const toggleReportStar = async (r: OptimizeReportItem) => {
+    const next = !r.starred
+    setReports((prev) => prev.map((x) => (x.id === r.id ? { ...x, starred: next } : x)))
+    const ok = await setConversationStarred(r.id, next)
+    if (!ok) {
+      setReports((prev) => prev.map((x) => (x.id === r.id ? { ...x, starred: !next } : x)))
+      toast('收藏操作失败', 'error')
+    }
+  }
+
   // ── 会话行（树内 + 孤儿区共用；zCode 风格：hover 浮现操作按钮，徽标与标题同行）──
   const renderConvRow = (c: SessionItem) => (
     <div
@@ -439,6 +466,18 @@ export function Sidebar({ onSwitchConv }: { onSwitchConv: (convId: string) => vo
       ) : (
         <TruncTitle text={c.title || '新会话'} terms={searchTerms} />
       )}
+      <button
+        className={`sb-star${c.starred ? ' on' : ''}`}
+        aria-label={c.starred ? `取消收藏会话 ${c.title || c.id}` : `收藏会话 ${c.title || c.id}`}
+        title={c.starred ? '取消收藏' : '收藏会话'}
+        aria-pressed={!!c.starred}
+        onClick={(e) => {
+          e.stopPropagation()
+          void toggleConvStar(c)
+        }}
+      >
+        <IcStar filled={!!c.starred} />
+      </button>
       {                                        }
       {                                               }
       <span className="sb-conv-tail">
@@ -541,7 +580,7 @@ export function Sidebar({ onSwitchConv }: { onSwitchConv: (convId: string) => vo
               placeholder="搜索会话"
               aria-label="搜索会话"
             />
-            {searching && <span className="sb-search-count">{hitCount}/{totalCount}</span>}
+            {filtering && <span className="sb-search-count">{hitCount}/{totalCount}</span>}
             {convSearch.length > 0 && (
               <button className="sb-search-clear" aria-label="清除搜索" title="清除搜索" onClick={() => setConvSearch('')}>
                 <svg width="11" height="11" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" aria-hidden="true">
@@ -549,6 +588,15 @@ export function Sidebar({ onSwitchConv }: { onSwitchConv: (convId: string) => vo
                 </svg>
               </button>
             )}
+            <button
+              className={`sb-search-star${starOnly ? ' on' : ''}`}
+              aria-label={starOnly ? '取消只看收藏' : '只看收藏'}
+              title={starOnly ? '只看收藏（已开启）' : '只看收藏'}
+              aria-pressed={starOnly}
+              onClick={() => setStarOnly((v) => !v)}
+            >
+              <IcStar filled={starOnly} />
+            </button>
           </div>
 
           {                                            
@@ -557,12 +605,12 @@ export function Sidebar({ onSwitchConv }: { onSwitchConv: (convId: string) => vo
             <div
               className="sb-sec-head sb-opt-head"
               role="button"
-              aria-expanded={searching || optimizeOpen}
+              aria-expanded={filtering || optimizeOpen}
               onClick={toggleOptimizeOpen}
             >
               <span className="sb-sec-bar" />
               <span className="sb-sec-title">系统优化</span>
-              <span className="sb-sec-count">{searching ? shownReports.length : reports.length}</span>
+              <span className="sb-sec-count">{filtering ? shownReports.length : reports.length}</span>
               <button
                 className="sb-sec-add"
                 aria-label="新建系统优化会话"
@@ -574,13 +622,13 @@ export function Sidebar({ onSwitchConv }: { onSwitchConv: (convId: string) => vo
               >
                 <IcPlus />
               </button>
-              <IcArrow open={searching || optimizeOpen} />
+              <IcArrow open={filtering || optimizeOpen} />
             </div>
-            {(searching || optimizeOpen) && (
+            {(filtering || optimizeOpen) && (
               <div className="sb-proj-children">
                 {shownReports.length === 0 ? (
                   <div className="sb-empty">
-                    {searching ? '没有匹配的分析' : '暂无分析，点击聊天区「系统优化」按钮分析当前会话'}
+                    {filtering ? (searching ? '没有匹配的分析' : '没有收藏的分析') : '暂无分析，点击聊天区「系统优化」按钮分析当前会话'}
                   </div>
                 ) : (
                   pagedReports.map((r) => (
@@ -591,6 +639,18 @@ export function Sidebar({ onSwitchConv }: { onSwitchConv: (convId: string) => vo
                     >
                       {runningSet.has(r.id) && <IcThinking />}
                       <TruncTitle text={r.title || '系统优化分析'} terms={searchTerms} />
+                      <button
+                        className={`sb-star${r.starred ? ' on' : ''}`}
+                        aria-label={r.starred ? `取消收藏分析 ${r.title || r.id}` : `收藏分析 ${r.title || r.id}`}
+                        title={r.starred ? '取消收藏' : '收藏分析'}
+                        aria-pressed={!!r.starred}
+                        onClick={(e) => {
+                          e.stopPropagation()
+                          void toggleReportStar(r)
+                        }}
+                      >
+                        <IcStar filled={!!r.starred} />
+                      </button>
                       <span className="sb-conv-tail">
                         {r.updatedAt && (
                           <span className="sb-conv-time" title={`分析时间 ${r.updatedAt}`}>
@@ -644,15 +704,17 @@ export function Sidebar({ onSwitchConv }: { onSwitchConv: (convId: string) => vo
                 ))}
               </div>
             )}
-            {!loading && projects.length === 0 && !searching && (
+            {!loading && projects.length === 0 && !filtering && (
               <div className="sb-empty">还没有项目，点上方「新建项目」创建</div>
             )}
-            {searching && projHitCount === 0 && <div className="sb-empty">没有匹配的会话</div>}
+            {filtering && projHitCount === 0 && (
+              <div className="sb-empty">{searching ? '没有匹配的会话' : '没有收藏的会话'}</div>
+            )}
             {projects.map((p) => {
               const convs = convsOf(p.id)
               const shownConvs = slicePage(p.id, convs)
-              if (searching && convs.length === 0) return null
-              const expanded = searching || !collapsedProjs.has(p.id)
+              if (filtering && convs.length === 0) return null
+              const expanded = filtering || !collapsedProjs.has(p.id)
               return (
                 <div key={p.id} className="sb-proj">
                   <div

@@ -670,6 +670,7 @@ const convItem = (id: string, title: string) => ({
   updatedAt: '',
   projectId: '',
   createdAt: '',
+  starred: false,
 })
 
 async function setupStaleWindow() {

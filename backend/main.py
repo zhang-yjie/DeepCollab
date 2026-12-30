@@ -2002,6 +2002,7 @@ async def api_conversations_list(project_id: str | None = None):
             "created_at": c.get("created_at") or "",
             "project_id": c.get("project_id") or "",
             "sort_at": c.get("sort_at") or "",
+            "starred": bool(c.get("starred")),
         })
     return {"conversations": out}
 
@@ -2192,6 +2193,7 @@ async def api_optimize_reports_list():
             "created_at": c.get("created_at") or "",
             "project_id": c.get("project_id") or "",
             "parent_id": c.get("parent_id") or "",  
+            "starred": bool(c.get("starred")),
         })
     return {"reports": out}
 
@@ -2360,6 +2362,24 @@ async def api_conversation_reorder(conv_id: str):
         return {"error": "会话不存在", "ok": False}
     logger.info("api: conv=%s 重排到项目顶部", conv_id)
     return {"ok": True, "conversation_id": conv_id}
+
+
+@app.put("/api/conversations/{conv_id}/starred")
+async def api_conversation_starred(conv_id: str, body: dict | None = None):
+    if memory is None:
+        return {"error": "后端未完成初始化", "ok": False}
+    if not conv_id or memory.get_conversation(conv_id) is None:
+        return {"error": "会话不存在", "ok": False}
+    body = body or {}
+    starred = bool(body.get("starred"))
+    try:
+        ok = memory.set_conversation_starred(conv_id, starred)
+    except Exception as e:
+        return {"error": f"收藏失败: {e}", "ok": False}
+    if not ok:
+        return {"error": "会话不存在", "ok": False}
+    logger.info("api: conv=%s 收藏=%s", conv_id, starred)
+    return {"ok": True, "conversation_id": conv_id, "starred": starred}
 
 
 @app.delete("/api/projects/{proj_id}/conversations")

@@ -1396,6 +1396,14 @@ select { cursor: pointer; }
   display: inline-flex; align-items: center; justify-content: center;
 }
 .sb-search .sb-search-clear:hover { color: #fff; background: rgba(255, 255, 255, 0.08); border-color: transparent; }
+.sb-search .sb-search-star {
+  flex-shrink: 0; padding: 2px; border: none; border-radius: 4px;
+  background: none; color: rgba(229, 229, 229, 0.45); cursor: pointer;
+  display: inline-flex; align-items: center; justify-content: center;
+  transition: color 0.12s, background 0.12s;
+}
+.sb-search .sb-search-star:hover { color: #e3b341; background: rgba(227, 179, 65, 0.14); }
+.sb-search .sb-search-star.on { color: #e3b341; }
 .sb-hit {
   background: color-mix(in srgb, var(--brand) 34%, transparent);
   color: inherit; border-radius: 3px; padding: 0 1px;
@@ -1404,6 +1412,8 @@ select { cursor: pointer; }
 :root[data-theme='light'] .sb-search-ic,
 :root[data-theme='light'] .sb-search-count,
 :root[data-theme='light'] .sb-search-clear { color: var(--text-faint); }
+:root[data-theme='light'] .sb-search-star { color: var(--text-faint); }
+:root[data-theme='light'] .sb-search-star.on { color: #b8860b; }
 :root[data-theme='light'] .sb-search-input { color: var(--text); }
 :root[data-theme='light'] .sb-search-input::placeholder { color: var(--text-faint); }
                                   
@@ -1540,6 +1550,16 @@ select { cursor: pointer; }
 .sb-conv .sb-pin:hover { color: var(--brand); }
 :root[data-theme='light'] .sb-conv .sb-pin { color: var(--text-faint); }
 :root[data-theme='light'] .sb-conv .sb-pin:hover { color: var(--brand); }
+.sb-conv .sb-star {
+  flex-shrink: 0; padding: 2px; border: none; border-radius: 4px;
+  background: none; color: rgba(229, 229, 229, 0.32); cursor: pointer;
+  display: inline-flex; align-items: center; justify-content: center;
+  transition: color 0.12s, background 0.12s;
+}
+.sb-conv .sb-star:hover { color: #e3b341; background: rgba(227, 179, 65, 0.14); }
+.sb-conv .sb-star.on { color: #e3b341; }
+:root[data-theme='light'] .sb-conv .sb-star { color: var(--text-faint); }
+:root[data-theme='light'] .sb-conv .sb-star.on { color: #b8860b; }
                                              
 .sb-conv-tail {
   flex-shrink: 0; margin-left: auto;

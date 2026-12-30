@@ -39,8 +39,8 @@ describe('会话级权限模式（跟随会话）', () => {
   it('usePermissionMode 优先当前会话覆盖，无覆盖回落全局默认', async () => {
     sessionStore.set({
       conversations: [
-        { id: 'c1', title: 'a', expertise: [], skill: '', mode: '', permissionMode: 'yolo', costTotal: 0, tokensTotal: 0, updatedAt: '', createdAt: '', projectId: '' },
-        { id: 'c2', title: 'b', expertise: [], skill: '', mode: '', permissionMode: '', costTotal: 0, tokensTotal: 0, updatedAt: '', createdAt: '', projectId: '' },
+        { id: 'c1', title: 'a', expertise: [], skill: '', mode: '', permissionMode: 'yolo', costTotal: 0, tokensTotal: 0, updatedAt: '', createdAt: '', projectId: '', starred: false },
+        { id: 'c2', title: 'b', expertise: [], skill: '', mode: '', permissionMode: '', costTotal: 0, tokensTotal: 0, updatedAt: '', createdAt: '', projectId: '', starred: false },
       ],
       activeConvId: 'c1',
     })
@@ -56,8 +56,8 @@ describe('会话级权限模式（跟随会话）', () => {
   it('setConvPermissionMode 只更新目标会话', () => {
     sessionStore.set({
       conversations: [
-        { id: 'c1', title: 'a', expertise: [], skill: '', mode: '', permissionMode: 'yolo', costTotal: 0, tokensTotal: 0, updatedAt: '', createdAt: '', projectId: '' },
-        { id: 'c2', title: 'b', expertise: [], skill: '', mode: '', permissionMode: 'yolo', costTotal: 0, tokensTotal: 0, updatedAt: '', createdAt: '', projectId: '' },
+        { id: 'c1', title: 'a', expertise: [], skill: '', mode: '', permissionMode: 'yolo', costTotal: 0, tokensTotal: 0, updatedAt: '', createdAt: '', projectId: '', starred: false },
+        { id: 'c2', title: 'b', expertise: [], skill: '', mode: '', permissionMode: 'yolo', costTotal: 0, tokensTotal: 0, updatedAt: '', createdAt: '', projectId: '', starred: false },
       ],
     })
     act(() => {
