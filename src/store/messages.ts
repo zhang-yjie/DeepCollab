@@ -786,9 +786,13 @@ export function clearSendFailed(convId: string): void {
   if (!convId) return
   const byConv = messagesStore.get().byConv
   const list = byConv[convId] ?? []
-  if (!list.some((m) => m.sendFailed)) return
+  let idx = -1
+  for (let i = list.length - 1; i >= 0; i--) {
+    if (list[i].role === 'user') { idx = i; break }
+  }
+  if (idx < 0 || !list[idx].sendFailed) return
   messagesStore.set({
-    byConv: { ...byConv, [convId]: list.map((m) => (m.sendFailed ? { ...m, sendFailed: false } : m)) },
+    byConv: { ...byConv, [convId]: list.map((m, i) => (i === idx ? { ...m, sendFailed: false } : m)) },
   })
 }
 
@@ -834,6 +838,7 @@ export function removeFailedMessage(convId: string, msgId: string): void {
   let hi = idx + 1
   while (hi < list.length && (list[hi].interrupted || (list[hi].streaming && isEmptyStreamingBody(list[hi])))) hi++
   messagesStore.set({ byConv: { ...byConv, [convId]: [...list.slice(0, idx), ...list.slice(hi)] } })
+  inferSendFailed(convId)
 }
 
 /** 发送失败收尾：定稿/移除空流式占位后，给该轮最后一条用户消息标失败。 */

@@ -67,13 +67,37 @@ describe('markSendFailed 发送失败标记', () => {
 })
 
 describe('clearSendFailed / removeFailedMessage', () => {
-  it('clearSendFailed 清除全部失败标记', () => {
+  it('clearSendFailed 只清最后一条用户消息的失败标记，历史失败保留', () => {
     seed([
-      mk({ id: 'u-1', content: 'a', sendFailed: true }),
+      mk({ id: 'u-1', content: '旧失败', sendFailed: true }),
       mk({ id: 'm-1', role: 'main', content: 'x', streaming: false }),
+      mk({ id: 'u-2', content: 'a', sendFailed: true }),
     ])
     clearSendFailed(CONV)
-    expect(list()[0].sendFailed).toBe(false)
+    expect(list()[2].sendFailed).toBe(false)
+    expect(list()[0].sendFailed).toBe(true)
+  })
+
+  it('新一波流开始不清历史失败消息的标记', () => {
+    seed([
+      mk({ id: 'u-1', content: '第一条失败', sendFailed: true }),
+      mk({ id: 'm-1', role: 'expert', content: '连接超时，请检查网络或 API 地址', interrupted: true }),
+      mk({ id: 'u-2', content: '新消息', optimistic: true }),
+    ])
+    startStreamingMessage(CONV)
+    expect(list()[0].sendFailed).toBe(true)
+  })
+
+  it('两条失败消息：撤回后一条，前一条重新标失败（无需切对话）', () => {
+    seed([
+      mk({ id: 'u-1', content: '第一条失败' }),
+      mk({ id: 'm-1', role: 'expert', content: '连接超时，请检查网络或 API 地址', interrupted: true }),
+      mk({ id: 'u-2', content: '第二条失败', sendFailed: true }),
+      mk({ id: 'm-2', role: 'expert', content: '连接超时，请检查网络或 API 地址', interrupted: true }),
+    ])
+    removeFailedMessage(CONV, 'u-2')
+    expect(list().map((m) => m.id)).toEqual(['u-1', 'm-1'])
+    expect(list()[0].sendFailed).toBe(true)
   })
 
   it('removeFailedMessage 删除该用户消息与其后的空流式占位，保留之前消息', () => {
