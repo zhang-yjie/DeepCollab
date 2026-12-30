@@ -105,6 +105,7 @@ export interface SessionState {
   activeProjectId: string
                                                    
   sidebarCollapsed: boolean
+  sidebarWidth: number
   collapsedProjects: string[]
   optimizeOpen: boolean
                                                       
@@ -157,6 +158,7 @@ const THEME_KEY = 'dc-theme'
 const SIDEBAR_KEY = 'dc-sidebar-collapsed'
 const FLOW_KEY = 'dc-flow-collapsed' // v3.30：右侧概览面板折叠状态（顶栏「概览」按钮），重启恢复
 const FLOW_WIDTH_KEY = 'dc-flow-width'
+const SIDEBAR_WIDTH_KEY = 'dc-sidebar-width'
 const EFFORT_VALUES: readonly string[] = ['none', 'low', 'high', 'max']
 const ACTIVE_PROJECT_KEY = 'dc-active-project' // v3.74：重启后恢复上次选中的项目
 const COLLAPSED_PROJECTS_KEY = 'dc-collapsed-projects'
@@ -282,11 +284,38 @@ export function toggleFlowCollapsed() {
 }
 
 export const FLOW_WIDTH_DEFAULT = 360
-export const FLOW_WIDTH_MIN = 240
+export const FLOW_WIDTH_MIN = 360
 
 export function clampFlowWidth(v: number): number {
-  const max = Math.max(FLOW_WIDTH_MIN, Math.floor(window.innerWidth * 0.6))
+  const max = Math.max(FLOW_WIDTH_MIN, Math.floor(window.innerWidth * 0.45))
   return Math.min(Math.max(Math.round(v), FLOW_WIDTH_MIN), max)
+}
+
+export const SIDEBAR_WIDTH_DEFAULT = 260
+export const SIDEBAR_WIDTH_MIN = 260
+
+export function clampSidebarWidth(v: number): number {
+  const max = Math.max(SIDEBAR_WIDTH_MIN, Math.floor(window.innerWidth * 0.45))
+  return Math.min(Math.max(Math.round(v), SIDEBAR_WIDTH_MIN), max)
+}
+
+function readSidebarWidth(): number {
+  try {
+    const n = Number(localStorage.getItem(SIDEBAR_WIDTH_KEY))
+    return Number.isFinite(n) && n > 0 ? clampSidebarWidth(n) : SIDEBAR_WIDTH_DEFAULT
+  } catch {
+    return SIDEBAR_WIDTH_DEFAULT
+  }
+}
+
+export function setSidebarWidth(v: number) {
+  const w = clampSidebarWidth(v)
+  sessionStore.set({ sidebarWidth: w })
+  try {
+    localStorage.setItem(SIDEBAR_WIDTH_KEY, String(w))
+  } catch {
+    return
+  }
 }
 
 function readFlowWidth(): number {
@@ -327,6 +356,7 @@ export const sessionStore = createStore<SessionState>({
   projects: [],
   activeProjectId: readActiveProjectId(),
   sidebarCollapsed: readSidebarCollapsed(),
+  sidebarWidth: readSidebarWidth(),
   collapsedProjects: readCollapsedProjects(),
   optimizeOpen: readOptimizeOpen(),
   roleNames: { ...DEFAULT_ROLE_NAMES },
@@ -812,6 +842,9 @@ export function useActiveProjectId(): string {
 }
 export function useSidebarCollapsed(): boolean {
   return useStore(sessionStore, (s) => s.sidebarCollapsed)
+}
+export function useSidebarWidth(): number {
+  return useStore(sessionStore, (s) => s.sidebarWidth)
 }
 export function useCollapsedProjects(): string[] {
   return useStore(sessionStore, (s) => s.collapsedProjects)

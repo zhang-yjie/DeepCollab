@@ -4,9 +4,10 @@
                                                    
                                            
                                           
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef, useState, type PointerEvent as ReactPointerEvent } from 'react'
 import { confirmDialog, scenePickDialog, toast } from '../store/dialog'
 import {
+  clampSidebarWidth,
   clearProjectConversations,
   createConversation,
   createOptimizeConversation,
@@ -24,6 +25,8 @@ import {
   sessionStore,
   setConversationStarred,
   setOptimizeOpen,
+  setSidebarWidth,
+  SIDEBAR_WIDTH_DEFAULT,
   toggleOptimizeOpen,
   toggleProjectCollapsed,
   toggleSidebarCollapsed,
@@ -38,6 +41,7 @@ import {
   useProjects,
   useScenes,
   useSidebarCollapsed,
+  useSidebarWidth,
   useRunningConvIds,
 } from '../store/session'
 import type { OptimizeReportItem, ProjectItem, SessionItem } from '../store/session'
@@ -153,6 +157,43 @@ export function Sidebar({ onSwitchConv }: { onSwitchConv: (convId: string) => vo
   const [starOnly, setStarOnly] = useState(false)
   const [moreShown, setMoreShown] = useState<Record<string, number>>({})
   const booting = loading && projects.length === 0 && conversations.length === 0
+
+  const sidebarWidth = useSidebarWidth()
+  const resizeDrag = useRef<{ x: number; w: number } | null>(null)
+  const [resizing, setResizing] = useState(false)
+
+  useEffect(() => {
+    if (!resizing) return
+    const prevSelect = document.body.style.userSelect
+    const prevCursor = document.body.style.cursor
+    document.body.style.userSelect = 'none'
+    document.body.style.cursor = 'col-resize'
+    return () => {
+      document.body.style.userSelect = prevSelect
+      document.body.style.cursor = prevCursor
+    }
+  }, [resizing])
+
+  const startResize = (e: ReactPointerEvent<HTMLDivElement>) => {
+    e.preventDefault()
+    resizeDrag.current = { x: e.clientX, w: sidebarWidth }
+    setResizing(true)
+    e.currentTarget.setPointerCapture(e.pointerId)
+  }
+
+  const moveResize = (e: ReactPointerEvent<HTMLDivElement>) => {
+    const d = resizeDrag.current
+    if (!d) return
+    sessionStore.set({ sidebarWidth: clampSidebarWidth(d.w + (e.clientX - d.x)) })
+  }
+
+  const endResize = (e: ReactPointerEvent<HTMLDivElement>) => {
+    if (!resizeDrag.current) return
+    resizeDrag.current = null
+    setResizing(false)
+    if (e.currentTarget.hasPointerCapture(e.pointerId)) e.currentTarget.releasePointerCapture(e.pointerId)
+    setSidebarWidth(sessionStore.get().sidebarWidth)
+  }
 
   useEffect(() => {
     // v3.74：启动引导数据统一走 ensureBootstrapData（带退避重试，后端延迟就绪也会自动补上）
@@ -533,7 +574,12 @@ export function Sidebar({ onSwitchConv }: { onSwitchConv: (convId: string) => vo
   )
 
   return (
-    <aside className={`sidebar${collapsed ? ' collapsed' : ''}`} aria-label="项目与会话列表">
+    <>
+    <aside
+      className={`sidebar${collapsed ? ' collapsed' : ''}`}
+      aria-label="项目与会话列表"
+      style={collapsed ? undefined : { width: sidebarWidth, transition: resizing ? 'none' : undefined }}
+    >
       {                                                }
       {collapsed && (
         <div className="sb-collapsed">
@@ -807,5 +853,20 @@ export function Sidebar({ onSwitchConv }: { onSwitchConv: (convId: string) => vo
         </>
       )}
     </aside>
+    {!collapsed && (
+      <div
+        className="sb-resizer"
+        role="separator"
+        aria-orientation="vertical"
+        aria-label="调整侧栏宽度"
+        title="拖动调整宽度，双击恢复默认"
+        onPointerDown={startResize}
+        onPointerMove={moveResize}
+        onPointerUp={endResize}
+        onPointerCancel={endResize}
+        onDoubleClick={() => setSidebarWidth(SIDEBAR_WIDTH_DEFAULT)}
+      />
+    )}
+    </>
   )
 }

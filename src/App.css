@@ -1229,7 +1229,7 @@ select { cursor: pointer; }
   background: color-mix(in srgb, var(--brand) 55%, transparent);
 }
 .flow-panel {
-  width: 360px; max-width: max(240px, 60vw); flex-shrink: 0; overflow-y: auto;
+  width: 360px; max-width: max(360px, 45vw); flex-shrink: 0; overflow-y: auto;
   border-left: 1px solid var(--border);
   background: var(--bg-main);
   padding: var(--sp-3);
@@ -1313,6 +1313,19 @@ select { cursor: pointer; }
 
 
                                                                                       
+.sb-resizer {
+  flex: 0 0 6px;
+  margin-left: -6px;
+  position: relative;
+  z-index: 2;
+  cursor: col-resize;
+  touch-action: none;
+  transition: background 0.12s;
+}
+.sb-resizer:hover,
+.sb-resizer:active {
+  background: color-mix(in srgb, var(--brand) 55%, transparent);
+}
 .sidebar {
   width: 260px; flex-shrink: 0; overflow-y: auto; overflow-x: hidden;
   background: linear-gradient(180deg, #0d0d0f, var(--bg-deep));
