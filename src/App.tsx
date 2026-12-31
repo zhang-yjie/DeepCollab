@@ -16,6 +16,7 @@ import {
   fetchConversations,
   isBootstrapDone,
   isApiError,
+  readActiveConvId,
   useConversations,
   type ConversationDetail,
   type EvolveVersion,
@@ -55,6 +56,7 @@ import {
   setRunningConvId,
   useActiveConvId,
   useActiveProjectId,
+  useConversationsLoading,
   usePermission,
   dismissPermission,
   useRoleNames,
@@ -619,6 +621,7 @@ useWsEvent('steer_consumed', onEvent, status === 'open') // v3.26：补注册（
     resetSideChatConv(activeConvId || '')
   }, [activeConvId])
   const conversations = useConversations()
+  const conversationsLoading = useConversationsLoading()
                           
   const messages = useMessages(activeConvId || undefined)
                                                         
@@ -985,6 +988,18 @@ useWsEvent('steer_consumed', onEvent, status === 'open') // v3.26：补注册（
   }
   const switchConvRef = useRef(switchConv)
   switchConvRef.current = switchConv
+  const restoreConvTriedRef = useRef(false)
+  useEffect(() => {
+    if (restoreConvTriedRef.current || conversationsLoading) return
+    if (activeConvId) {
+      restoreConvTriedRef.current = true
+      return
+    }
+    if (conversations.length === 0) return
+    restoreConvTriedRef.current = true
+    const saved = readActiveConvId()
+    if (saved && conversations.some((c) => c.id === saved)) switchConvRef.current(saved)
+  }, [activeConvId, conversations, conversationsLoading])
 
                                                            
   const [optimizing, setOptimizing] = useState(false)

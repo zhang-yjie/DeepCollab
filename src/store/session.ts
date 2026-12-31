@@ -161,12 +161,21 @@ const FLOW_WIDTH_KEY = 'dc-flow-width'
 const SIDEBAR_WIDTH_KEY = 'dc-sidebar-width'
 const EFFORT_VALUES: readonly string[] = ['none', 'low', 'high', 'max']
 const ACTIVE_PROJECT_KEY = 'dc-active-project' // v3.74：重启后恢复上次选中的项目
+const ACTIVE_CONV_KEY = 'dc-active-conv'
 const COLLAPSED_PROJECTS_KEY = 'dc-collapsed-projects'
 const OPTIMIZE_OPEN_KEY = 'dc-optimize-open'
 
 function readActiveProjectId(): string {
   try {
     return localStorage.getItem(ACTIVE_PROJECT_KEY) ?? ''
+  } catch {
+    return ''
+  }
+}
+
+export function readActiveConvId(): string {
+  try {
+    return localStorage.getItem(ACTIVE_CONV_KEY) ?? ''
   } catch {
     return ''
   }
@@ -415,6 +424,18 @@ sessionStore.subscribe(() => {
     localStorage.setItem(ACTIVE_PROJECT_KEY, cur)
   } catch {
     // localStorage 不可用时忽略（不阻塞状态更新）
+  }
+})
+
+let prevActiveConvId = sessionStore.get().activeConvId
+sessionStore.subscribe(() => {
+  const cur = sessionStore.get().activeConvId
+  if (cur === prevActiveConvId) return
+  prevActiveConvId = cur
+  try {
+    if (cur) localStorage.setItem(ACTIVE_CONV_KEY, cur)
+    else localStorage.removeItem(ACTIVE_CONV_KEY)
+  } catch {
   }
 })
 
