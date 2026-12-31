@@ -4,6 +4,11 @@ import { formatDuration, ROLE_COLOR, SUBTASK_STATUS_META, subtasksStore, type Su
 import { useStore } from '../store/createStore'
 import { useRoleNames } from '../store/session'
 import { sanitizeToolLeak } from '../lib/sanitizeToolLeak'
+import { stripThinkingBlocks } from '../lib/sanitizeThinking'
+
+function cleanSubtaskText(text: string) {
+  return stripThinkingBlocks(sanitizeToolLeak(text))
+}
 
 function useNow(active: boolean): number {
   const [now, setNow] = useState(() => Date.now())
@@ -52,8 +57,8 @@ export function SubtaskCard({ st, onOpen }: { st: SubtaskItem; onOpen: (st: Subt
           {st.status === 'running' ? '…' : st.status === 'success' ? ' ✓' : ['failed', 'timeout', 'error'].includes(st.status) ? ' ✗' : ''}
         </span>
       </div>
-      {st.resultSummary && <div className="s-sum">{sanitizeToolLeak(st.resultSummary)}</div>}
-      {st.error && <div className="s-err">{sanitizeToolLeak(st.error)}</div>}
+      {st.resultSummary && <div className="s-sum">{cleanSubtaskText(st.resultSummary)}</div>}
+      {st.error && <div className="s-err">{cleanSubtaskText(st.error)}</div>}
       <div className="tool-line">
         {st.toolEvents.length > 0
           ? st.toolEvents.map((t) => `${t.name} ${t.status === 'done' ? '✓' : t.status === 'error' ? '✗' : '…'}`).join('  ')
@@ -93,8 +98,8 @@ export function SubtaskDrawer({ task, onClose }: { task: SubtaskItem; onClose: (
         <div className="drawer-body">
           <div className="d-meta">
           <p className="d-title">{live.title}</p>
-          {live.resultSummary && <p className="d-sum">{sanitizeToolLeak(live.resultSummary)}</p>}
-          {live.error && <p className="s-err">{sanitizeToolLeak(live.error)}</p>}
+          {live.resultSummary && <p className="d-sum">{cleanSubtaskText(live.resultSummary)}</p>}
+          {live.error && <p className="s-err">{cleanSubtaskText(live.error)}</p>}
           {live.usage && (
             <p className="d-usage">
               用量：{live.usage.total_tokens ?? 0} tokens
@@ -152,7 +157,7 @@ export function SubtaskDrawer({ task, onClose }: { task: SubtaskItem; onClose: (
           {live.content && (
             <>
               <div className="d-section">输出流</div>
-              <pre className="d-content">{sanitizeToolLeak(live.content)}</pre>
+              <pre className="d-content">{cleanSubtaskText(live.content)}</pre>
             </>
           )}
               </div>

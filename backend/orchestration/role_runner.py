@@ -624,6 +624,59 @@ def _sanitize_unexecuted_toolcall(text: str) -> str:
     return text
 
 
+_THINKING_OPEN_RE = re.compile(r"<\s*thinking\s*>", re.IGNORECASE)
+_THINKING_CLOSE_RE = re.compile(r"<\s*/\s*thinking\s*>", re.IGNORECASE)
+
+
+def _strip_thinking_core(text: str) -> str:
+    if not text or "<" not in text:
+        return text
+    if not (_THINKING_OPEN_RE.search(text) or _THINKING_CLOSE_RE.search(text)):
+        return text
+    parts: list[str] = []
+    pos = 0
+    while pos < len(text):
+        open_m = _THINKING_OPEN_RE.search(text, pos)
+        if not open_m:
+            parts.append(text[pos:])
+            break
+        parts.append(text[pos:open_m.start()])
+        close_m = _THINKING_CLOSE_RE.search(text, open_m.end())
+        if not close_m:
+            break
+        pos = close_m.end()
+    return _THINKING_CLOSE_RE.sub("", "".join(parts))
+
+
+def _strip_thinking_blocks(text: str) -> str:
+    visible = _strip_thinking_core(text)
+    if visible == text:
+        return text
+    return re.sub(r"\n{3,}", "\n\n", visible).strip()
+
+
+def _thinking_hold_start(text: str) -> int | None:
+    if not text:
+        return None
+    start_at = max(0, len(text) - 24)
+    for i in range(start_at, len(text)):
+        if text[i] != "<":
+            continue
+        probe = text[i + 1:].lower().replace(" ", "")
+        target = "/thinking>" if probe.startswith("/") else "thinking>"
+        if target.startswith(probe):
+            return i
+    return None
+
+
+def _strip_thinking_stream(text: str) -> str:
+    visible = _strip_thinking_core(text)
+    hold = _thinking_hold_start(visible)
+    if hold is not None:
+        return visible[:hold]
+    return visible
+
+
 
 
 
@@ -1537,7 +1590,7 @@ async def run_role_turn(
     def _draft_getter() -> tuple[str, str]:
         _merged = _merged_turn_text()
         _t = _sanitize_unexecuted_toolcall(_merged) if _is_unexecuted_toolcall_xml(_merged) else _merged
-        return (_t, reasoning_total)
+        return (_strip_thinking_blocks(_t), reasoning_total)
 
     draft_registry.register(conv_id, _draft_getter, speaker=getattr(rc, "role", ""))
     _leak_retry_total = 0  
@@ -1704,6 +1757,7 @@ async def run_role_turn(
                 raise ToolProtocolError(f"工具消息配对无效：{reason}")
             text = ""
             content_acc = ""  
+            _visible_acc = ""
             tool_calls = []
             truncated = False
             stream_error: str | None = None
@@ -1840,7 +1894,8 @@ async def run_role_turn(
                 elif item_type == "content":
                     await _flush_reasoning()  
                     content_acc += item_value
-                    full_response = content_acc
+                    _visible_acc = _strip_thinking_stream(content_acc)
+                    full_response = _visible_acc
                     draft_registry.mark_dirty(conv_id, len(item_value))
                     
                     
@@ -1848,34 +1903,34 @@ async def run_role_turn(
                     
                     
                     if not suppress_text_push and not _push_stopped:
-                        _leak_start = _leak_tag_start(content_acc)
+                        _leak_start = _leak_tag_start(_visible_acc)
                         if _leak_start is not None:
                             _push_stopped = True
-                            _safe = content_acc[:_leak_start]
+                            _safe = _visible_acc[:_leak_start]
                             _delta_safe = _safe[_pushed_len:]
                             if _delta_safe:
                                 await emit(websocket, {"type": "token", "conversation_id": conv_id, "delta": _delta_safe})
                             _pushed_len = len(_safe)
                             _held = ""
                         else:
-                            _prefix_start = _leak_prefix_start(content_acc)
+                            _prefix_start = _leak_prefix_start(_visible_acc)
                             if _prefix_start is not None:
-                                _safe = content_acc[:_prefix_start]
+                                _safe = _visible_acc[:_prefix_start]
                                 _delta_safe = _safe[_pushed_len:]
                                 if _delta_safe:
                                     await emit(websocket, {"type": "token", "conversation_id": conv_id, "delta": _delta_safe})
                                 _pushed_len = len(_safe)
-                                _held = content_acc[_prefix_start:]
+                                _held = _visible_acc[_prefix_start:]
                             else:
-                                _delta_safe = content_acc[_pushed_len:]
+                                _delta_safe = _visible_acc[_pushed_len:]
                                 if _delta_safe:
                                     await emit(websocket, {"type": "token", "conversation_id": conv_id, "delta": _delta_safe})
-                                _pushed_len = len(content_acc)
+                                _pushed_len = len(_visible_acc)
                                 _held = ""
                     if _degen_maybe_schedule():
                         await asyncio.sleep(0)
                 elif item_type == "text":
-                    text = item_value
+                    text = _strip_thinking_blocks(item_value)
                 elif item_type == "tool_calls":
                     tool_calls = item_value
                 elif item_type == "finish_reason":
@@ -1895,14 +1950,14 @@ async def run_role_turn(
             
             
             if _held and not _push_stopped and not suppress_text_push:
-                if _is_unexecuted_toolcall_xml(content_acc):
+                if _is_unexecuted_toolcall_xml(_visible_acc):
                     _push_stopped = True
                 else:
                     await emit(websocket, {"type": "token", "conversation_id": conv_id, "delta": _held})
                 _held = ""
             
             if not text:
-                text = content_acc
+                text = _strip_thinking_blocks(content_acc)
             if stream_error:
                 _dropped_tcs = bool(tool_calls)
                 text, tool_calls = _apply_stream_error_tail(text, tool_calls, stream_error)
@@ -3236,7 +3291,7 @@ async def run_role_turn(
     
     
     
-    _final_text = _merged_turn_text()
+    _final_text = _strip_thinking_blocks(_merged_turn_text())
     if _final_text and _is_unexecuted_toolcall_xml(_final_text):
         _diag = _protocol_error_diag(
             rc, bool(tools), bool((reasoning_total or "").strip()),

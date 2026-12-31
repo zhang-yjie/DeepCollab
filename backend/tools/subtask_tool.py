@@ -3505,9 +3505,12 @@ class SubtaskTool(Tool):
         # <tool_calls>/<invoke> 等未执行工具调用文本时原样落库展示（用户侧可见
         # 脏标签），落库/回传前统一截断净化，保持与主会话兜底一致。
         if result:
-            from backend.orchestration.role_runner import _sanitize_unexecuted_toolcall
+            from backend.orchestration.role_runner import (
+                _sanitize_unexecuted_toolcall,
+                _strip_thinking_blocks,
+            )
 
-            result = _sanitize_unexecuted_toolcall(result) or ""
+            result = _strip_thinking_blocks(_sanitize_unexecuted_toolcall(result)) or ""
             if not result:
                 timeout_reason = timeout_reason or "子会话输出为未执行的工具调用文本（已净化丢弃）"
                 await _safe_send(ws, {

@@ -6,11 +6,12 @@ import { createStore, useStore } from './createStore'
 import { useMemo } from 'react'
 import type { AnchorCompletion } from '../types'
 import { sanitizeToolLeak } from '../lib/sanitizeToolLeak'
+import { stripThinkingBlocks } from '../lib/sanitizeThinking'
 import { stripInjectedBlocks } from '../lib/stripInjectedBlocks'
 import { stripToolPrefix } from '../lib/toolName'
 
 function cleanContent(text: string): string {
-  return stripInjectedBlocks(sanitizeToolLeak(text))
+  return stripInjectedBlocks(sanitizeToolLeak(stripThinkingBlocks(text)))
 }
 
 export type MsgRole = 'user' | 'main' | 'expert' | 'worker' | 'subtask' | 'inspector' | 'system'

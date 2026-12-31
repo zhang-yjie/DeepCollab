@@ -768,11 +768,13 @@ def _clean_side_chat_reply(text: str) -> str:
     from backend.orchestration.role_runner import (
         _is_unexecuted_toolcall_xml,
         _sanitize_unexecuted_toolcall,
+        _strip_thinking_blocks,
     )
 
     body = str(text or "").strip()
     if not body:
         return ""
+    body = _strip_thinking_blocks(body)
     if not _is_unexecuted_toolcall_xml(body):
         return body
     cleaned = _sanitize_unexecuted_toolcall(body).strip()

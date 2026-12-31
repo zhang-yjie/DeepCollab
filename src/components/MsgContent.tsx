@@ -6,6 +6,7 @@ import remarkGfm from 'remark-gfm'
 import { resolveImageSrc } from '../lib/imgSrc'
 import { openLightbox } from '../store/lightbox'
 import { sanitizeToolLeak } from '../lib/sanitizeToolLeak'
+import { stripThinkingBlocks } from '../lib/sanitizeThinking'
 import { stripInjectedBlocks } from '../lib/stripInjectedBlocks'
 
 const MSG_COLLAPSE_CHARS = 5000
@@ -56,7 +57,7 @@ const MD_COMPONENTS: Components = {
 }
 
 export function cleanMsgText(text: string) {
-  return stripInjectedBlocks(sanitizeToolLeak(text))
+  return stripInjectedBlocks(sanitizeToolLeak(stripThinkingBlocks(text)))
 }
 
 export function MarkdownBody({ text }: { text: string }) {
