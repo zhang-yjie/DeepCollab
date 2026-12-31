@@ -627,7 +627,7 @@ select { cursor: pointer; }
   color: var(--text-dim); font-size: 12px; line-height: 1.5;
   font-family: inherit; cursor: pointer;
 }
-.msg-fold-bar:hover { color: var(--text); }
+.msg-fold-bar:hover:not(:disabled) { background: transparent; border-color: transparent; color: var(--text); }
 .msg-fold-bar svg { flex-shrink: 0; }
 
                                                           
