@@ -617,7 +617,9 @@ select { cursor: pointer; }
 }
 
 .msg-fold-root { min-width: 0; }
-.msg-fold-root.is-collapsed { overflow: hidden; position: relative; }
+.msg-fold-root.is-foldable { overflow: hidden; position: relative; }
+.msg-fold-root.is-animated { transition: height 0.22s ease; }
+.msg-fold-root.is-animated .msg-fold-inner { transition: transform 0.22s ease; }
 .msg-fold-inner { min-width: 0; }
 .msg-fold-bar {
   display: inline-flex; align-items: center; gap: 6px; width: fit-content;

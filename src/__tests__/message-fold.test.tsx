@@ -77,7 +77,7 @@ describe('MessageItem 完成后按首个块级粗体折叠', () => {
   it('流式期间不折叠；完成后折叠，点按钮展开/收起', () => {
     const content = '先读代码确认一下。\n\n**结论**\n\n最终交付如下。'
     const { container, rerender } = render(<MessageItem m={mk({ content, streaming: true })} {...baseProps} />)
-    expect(screen.queryByText('展开上方过程')).toBeNull()
+    expect(screen.queryByText('详细工作内容')).toBeNull()
 
     const inner = container.querySelector('.msg-fold-inner') as HTMLElement
     inner.getBoundingClientRect = () => rect(0, 700)
@@ -86,14 +86,18 @@ describe('MessageItem 完成后按首个块级粗体折叠', () => {
 
     rerender(<MessageItem m={mk({ content, streaming: false })} {...baseProps} />)
 
-    expect(screen.getByText('展开上方过程')).toBeTruthy()
+    expect(screen.getByText('详细工作内容')).toBeTruthy()
     const root = container.querySelector('.msg-fold-root') as HTMLElement
     expect(root.className).toContain('is-collapsed')
+    expect(root.className).toContain('is-foldable')
     expect(root.style.height).toBe('380px')
+    expect(inner.style.transform).toBe('translateY(-320px)')
 
-    fireEvent.click(screen.getByText('展开上方过程'))
-    expect(screen.getByText('收起上方过程')).toBeTruthy()
+    fireEvent.click(screen.getByText('详细工作内容'))
+    expect(screen.getByText('详细工作内容')).toBeTruthy()
     expect(root.className).not.toContain('is-collapsed')
+    expect(root.style.height).toBe('700px')
+    expect(inner.style.transform).toBe('translateY(0px)')
   })
 
   it('没有锚点时回退旧的字符折叠（展开全文）', () => {

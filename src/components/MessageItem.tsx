@@ -136,6 +136,7 @@ export function MessageItem({ m, merged, showCopy = true, isLastUser, copiedId, 
   const [fold, setFold] = useState<FoldMeasure | null>(null)
   const [foldProbed, setFoldProbed] = useState(false)
   const [foldOpen, setFoldOpen] = useState(false)
+  const [foldAnim, setFoldAnim] = useState(false)
   const foldRootRef = useRef<HTMLDivElement>(null)
 
   useLayoutEffect(() => {
@@ -159,6 +160,16 @@ export function MessageItem({ m, merged, showCopy = true, isLastUser, copiedId, 
     ro.observe(inner)
     return () => ro.disconnect()
   }, [foldScoped, m.id, m.content])
+
+  useEffect(() => {
+    if (!fold || foldAnim) return
+    if (typeof requestAnimationFrame !== 'function') {
+      setFoldAnim(true)
+      return
+    }
+    const id = requestAnimationFrame(() => setFoldAnim(true))
+    return () => cancelAnimationFrame(id)
+  }, [fold, foldAnim])
 
   if (!isMessageRendered(m)) return null
   const isCard = !!m.card
@@ -236,17 +247,17 @@ export function MessageItem({ m, merged, showCopy = true, isLastUser, copiedId, 
                   aria-expanded={foldOpen}
                   onClick={() => setFoldOpen((v) => !v)}
                 >
-                  {foldOpen ? '收起上方过程' : '展开上方过程'}
+                  详细工作内容
                 </button>
               ) : null}
               <div
-                className={`msg-fold-root${foldCollapsed ? ' is-collapsed' : ''}`}
+                className={`msg-fold-root${fold ? ' is-foldable' : ''}${fold && foldAnim ? ' is-animated' : ''}${foldCollapsed ? ' is-collapsed' : ''}`}
                 ref={foldRootRef}
-                style={foldCollapsed && fold ? { height: Math.max(0, fold.height - fold.offset) } : undefined}
+                style={fold ? { height: foldOpen ? fold.height : Math.max(0, fold.height - fold.offset) } : undefined}
               >
                 <div
                   className="msg-fold-inner"
-                  style={foldCollapsed && fold ? { transform: `translateY(-${fold.offset}px)` } : undefined}
+                  style={fold ? { transform: foldOpen ? 'translateY(0px)' : `translateY(-${fold.offset}px)` } : undefined}
                 >
                   {!m.streaming && m.thinking && (!m.flow || m.flow.length === 0) ? (
                     <>
