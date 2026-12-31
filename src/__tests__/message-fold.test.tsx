@@ -94,6 +94,9 @@ describe('MessageItem 完成后按首个块级粗体折叠', () => {
     rerender(<MessageItem m={mk({ content, streaming: false })} {...baseProps} />)
 
     expect(screen.getByText('详细工作内容')).toBeTruthy()
+    const bar = container.querySelector('.msg-fold-bar') as HTMLElement
+    expect(bar.getAttribute('aria-expanded')).toBe('false')
+    expect(bar.querySelectorAll('svg path').length).toBe(1)
     const root = container.querySelector('.msg-fold-root') as HTMLElement
     expect(root.className).toContain('is-collapsed')
     expect(root.className).toContain('is-foldable')
@@ -102,6 +105,8 @@ describe('MessageItem 完成后按首个块级粗体折叠', () => {
 
     fireEvent.click(screen.getByText('详细工作内容'))
     expect(screen.getByText('详细工作内容')).toBeTruthy()
+    expect(bar.getAttribute('aria-expanded')).toBe('true')
+    expect(bar.querySelectorAll('svg path').length).toBe(2)
     expect(root.className).not.toContain('is-collapsed')
     expect(root.style.height).toBe('700px')
     expect(inner.style.transform).toBe('translateY(0px)')
