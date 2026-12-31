@@ -67,11 +67,11 @@ export function MarkdownBody({ text }: { text: string }) {
   )
 }
 
-export function MsgContent({ text }: { text: string }) {
+export function MsgContent({ text, noCollapse }: { text: string; noCollapse?: boolean }) {
   const [expanded, setExpanded] = useState(false)
   // v3.73：渲染层工具调用 XML 泄漏兜底（主/子会话任何来源的脏标签都不展示）
   const safeText = cleanMsgText(text)
-  const tooLong = safeText.length > MSG_COLLAPSE_CHARS
+  const tooLong = !noCollapse && safeText.length > MSG_COLLAPSE_CHARS
   const collapsed = tooLong && !expanded
   return (
     <div className="msg-content">

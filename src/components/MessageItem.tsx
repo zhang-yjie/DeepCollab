@@ -4,7 +4,7 @@
                                                 
                                               
                                          
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { useHasRunningSubtask, useSubtasks, type SubtaskItem } from '../store/subtasks'
 import { useReviews } from '../store/reviews'
 import { useTests } from '../store/tests'
@@ -16,6 +16,7 @@ import { jumpToLiveThinking, revealThinkingSeg, useActiveThinkingSegIds } from '
 import { openLightbox } from '../store/lightbox'
 import { useActivityLabel } from '../store/activity'
 import { resolveImageSrc } from '../lib/imgSrc'
+import { measureFold, sameFold, type FoldMeasure } from '../lib/messageFold'
 import { MessageHeader } from './MessageHeader'
 import { HistoryThinking, MsgContent, SysBadge } from './MsgContent'
 import { SubtaskCard } from './SubtaskCard'
@@ -131,10 +132,40 @@ export function MessageItem({ m, merged, showCopy = true, isLastUser, copiedId, 
   const startWord = liveBusy || ((m.tools?.length ?? 0) > 0 ? '等待中' : '思考中')
   const startBusy = !!m.streaming && (!m.flow || m.flow.length === 0) && !m.content
   useActivityLabel(startBusy)
+  const foldScoped = m.role !== 'user' && m.role !== 'system' && !m.card && !m.streaming
+  const [fold, setFold] = useState<FoldMeasure | null>(null)
+  const [foldProbed, setFoldProbed] = useState(false)
+  const [foldOpen, setFoldOpen] = useState(false)
+  const foldRootRef = useRef<HTMLDivElement>(null)
+
+  useLayoutEffect(() => {
+    const root = foldRootRef.current
+    if (!root || !foldScoped) {
+      setFold(null)
+      setFoldProbed(false)
+      setFoldOpen(false)
+      return
+    }
+    const inner = root.firstElementChild as HTMLElement | null
+    if (!inner) return
+    const measure = () => {
+      const next = measureFold(inner)
+      setFold((prev) => (sameFold(prev, next) ? prev : next))
+      setFoldProbed(true)
+    }
+    measure()
+    if (typeof ResizeObserver === 'undefined') return
+    const ro = new ResizeObserver(measure)
+    ro.observe(inner)
+    return () => ro.disconnect()
+  }, [foldScoped, m.id, m.content])
+
   if (!isMessageRendered(m)) return null
   const isCard = !!m.card
   const isUser = m.role === 'user'
   const failedActions = !isCard && !!isLastUser && isUser && !!m.sendFailed
+  const foldCollapsed = !!fold && !foldOpen
+  const noSlice = foldScoped && (fold !== null || !foldProbed)
   return (
     <div className={`msg msg-${m.role}${isCard ? ' msg-card' : ''}${merged ? ' msg-merged' : ''}`} data-msg-id={m.id}>
       <div className="msg-body">
@@ -199,33 +230,54 @@ export function MessageItem({ m, merged, showCopy = true, isLastUser, copiedId, 
                                          
                                                    
                                                   }
-              {!m.streaming && m.thinking && (!m.flow || m.flow.length === 0) ? (
-                <>
-                  <HistoryThinking text={m.thinking} />
-                  {m.content ? <MsgContent text={m.content} /> : null}
-                </>
-              ) : m.flow && m.flow.length > 0 ? (
-                <>
-                  <FlowSegments
-                    flow={m.flow}
-                    streaming={!!m.streaming}
-                    activeSegIds={activeSegIds}
-                    busyWord={busyWord}
-                    stopToolId={stopToolId}
-                    onStopTool={onStopTool}
-                  />
-                  {m.content && !m.flow.some((s) => s.kind === 'text' && s.text.trim() !== '') ? (
-                    <MsgContent text={m.content} />
-                  ) : null}
-                </>
-              ) : (
-                <>
-                  <MsgContent text={m.content} />
-                  {!!m.streaming && !!m.content && (
-                    <TrailingWait lastText={m.content} streaming word={busyWord} stopToolId={stopToolId} onStopTool={onStopTool} />
+              {fold ? (
+                <button
+                  className={`msg-fold-bar${foldOpen ? ' open' : ''}`}
+                  aria-expanded={foldOpen}
+                  onClick={() => setFoldOpen((v) => !v)}
+                >
+                  {foldOpen ? '收起上方过程' : '展开上方过程'}
+                </button>
+              ) : null}
+              <div
+                className={`msg-fold-root${foldCollapsed ? ' is-collapsed' : ''}`}
+                ref={foldRootRef}
+                style={foldCollapsed && fold ? { height: Math.max(0, fold.height - fold.offset) } : undefined}
+              >
+                <div
+                  className="msg-fold-inner"
+                  style={foldCollapsed && fold ? { transform: `translateY(-${fold.offset}px)` } : undefined}
+                >
+                  {!m.streaming && m.thinking && (!m.flow || m.flow.length === 0) ? (
+                    <>
+                      <HistoryThinking text={m.thinking} />
+                      {m.content ? <MsgContent text={m.content} noCollapse={noSlice} /> : null}
+                    </>
+                  ) : m.flow && m.flow.length > 0 ? (
+                    <>
+                      <FlowSegments
+                        flow={m.flow}
+                        streaming={!!m.streaming}
+                        activeSegIds={activeSegIds}
+                        busyWord={busyWord}
+                        stopToolId={stopToolId}
+                        onStopTool={onStopTool}
+                        noCollapse={noSlice}
+                      />
+                      {m.content && !m.flow.some((s) => s.kind === 'text' && s.text.trim() !== '') ? (
+                        <MsgContent text={m.content} noCollapse={noSlice} />
+                      ) : null}
+                    </>
+                  ) : (
+                    <>
+                      <MsgContent text={m.content} noCollapse={noSlice} />
+                      {!!m.streaming && !!m.content && (
+                        <TrailingWait lastText={m.content} streaming word={busyWord} stopToolId={stopToolId} onStopTool={onStopTool} />
+                      )}
+                    </>
                   )}
-                </>
-              )}
+                </div>
+              </div>
               {                                        
                                                   
                                                   
@@ -428,13 +480,14 @@ function TrailingWait({ lastText, streaming, word, stopToolId, onStopTool }: {
                                           
                                
    
-function FlowSegments({ flow, streaming, activeSegIds, busyWord, stopToolId, onStopTool }: {
+function FlowSegments({ flow, streaming, activeSegIds, busyWord, stopToolId, onStopTool, noCollapse }: {
   flow: FlowSeg[]
   streaming: boolean
   activeSegIds: string[]
   busyWord: string
   stopToolId?: string
   onStopTool?: (toolCallId: string) => void
+  noCollapse?: boolean
 }) {
   const out: React.ReactNode[] = []
   const segs = visibleSegs(flow)
@@ -451,7 +504,7 @@ function FlowSegments({ flow, streaming, activeSegIds, busyWord, stopToolId, onS
       group.push(seg)
     } else {
       flushGroup(`t-${i}`, false)
-      out.push(<MsgContent key={`x-${i}`} text={seg.text} />)
+      out.push(<MsgContent key={`x-${i}`} text={seg.text} noCollapse={noCollapse} />)
     }
   })
   flushGroup('t-end', true)
