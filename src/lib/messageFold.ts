@@ -7,19 +7,21 @@ const FOLD_MIN_ABOVE = 160
 const FOLD_MIN_TOTAL = 480
 const FOLD_MIN_BELOW = 120
 
-function isWholeBoldParagraph(p: HTMLElement): boolean {
-  const kids = Array.from(p.childNodes).filter(
+function startsWithBold(p: HTMLElement): boolean {
+  const first = Array.from(p.childNodes).find(
     (n) => n.nodeType !== Node.TEXT_NODE || (n.textContent ?? '').trim() !== '',
   )
-  if (kids.length !== 1) return false
-  const only = kids[0]
-  return only.nodeType === Node.ELEMENT_NODE && (only as HTMLElement).tagName === 'STRONG'
+  return (
+    !!first &&
+    first.nodeType === Node.ELEMENT_NODE &&
+    (first as HTMLElement).tagName === 'STRONG'
+  )
 }
 
 export function findBoldAnchor(root: ParentNode): HTMLElement | null {
   const nodes = root.querySelectorAll<HTMLElement>('h1, h2, h3, h4, h5, h6, p')
   for (const el of Array.from(nodes)) {
-    if (el.tagName !== 'P' || isWholeBoldParagraph(el)) return el
+    if (el.tagName !== 'P' || startsWithBold(el)) return el
   }
   return null
 }

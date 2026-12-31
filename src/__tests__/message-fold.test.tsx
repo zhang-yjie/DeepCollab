@@ -33,6 +33,13 @@ describe('findBoldAnchor 块级粗体锚点', () => {
     expect(findBoldAnchor(root)?.textContent).toBe('结论')
   })
 
+  it('段首加粗的段落作为锚点', () => {
+    const root = build(
+      '<p>过程</p><p><strong>原因</strong>：说明文字</p><p><strong>结论</strong></p>',
+    )
+    expect(findBoldAnchor(root)?.textContent).toBe('原因：说明文字')
+  })
+
   it('没有块级粗体 → null', () => {
     const root = build('<p>纯段落</p><p>还有一段</p>')
     expect(findBoldAnchor(root)).toBeNull()
